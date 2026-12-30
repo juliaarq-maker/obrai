@@ -1,0 +1,3380 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Obraí? — Gestão de Reformas</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-warm: #FAF8F5;
+      --bordeaux: #6D1A2B;
+      --bordeaux-dark: #521220;
+      --rose-soft: #F8EFF1;
+      --rose-tint: #EFE1E5;
+      --charcoal: #2B1D20;
+      --muted: #6E585E;
+      --border: #E5D6DA;
+      --gold-light: #F4C542;
+      --gold-dark: #D4AF37;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: var(--bg-warm);
+      color: var(--charcoal);
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    /* Container principal responsivo: 100% no celular, centralizado até 900px no tablet */
+    .app-shell {
+      width: 100%;
+      max-width: 900px;
+      min-height: 100vh;
+      background: var(--bg-warm);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    @media (min-width: 768px) {
+      body {
+        background: radial-gradient(circle at top, #F2ECE8 0%, #E6DBD5 100%);
+      }
+      .app-shell {
+        box-shadow: 0 18px 50px rgba(43, 29, 32, 0.12);
+        border-left: 1px solid rgba(229, 214, 218, 0.8);
+        border-right: 1px solid rgba(229, 214, 218, 0.8);
+      }
+    }
+
+    .obrai-wordmark {
+      font-family: 'Fredoka', cursive, sans-serif;
+      font-weight: 700;
+      color: var(--bordeaux);
+      letter-spacing: -0.02em;
+      line-height: 1;
+      text-shadow:
+        0 2px 0 rgba(82, 18, 32, 0.14),
+        0 6px 14px rgba(109, 26, 43, 0.16);
+      display: inline-flex;
+      align-items: center;
+      user-select: none;
+    }
+
+    .obrai-i-wrap {
+      position: relative;
+      display: inline-block;
+      line-height: 1;
+    }
+
+    .obrai-roof-accent {
+      position: absolute;
+      top: -0.18em;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0.44em;
+      height: 0.26em;
+      pointer-events: none;
+    }
+
+    .obrai-qmark {
+      display: inline-block;
+      margin-left: 0.04em;
+      filter: drop-shadow(0 3px 6px rgba(109, 26, 43, 0.18));
+      transform: translateY(-0.04em) rotate(4deg);
+    }
+
+    .bordeaux-card {
+      background: linear-gradient(135deg, #7A2033 0%, #6D1A2B 55%, #521220 100%);
+      box-shadow:
+        0 12px 24px rgba(82, 18, 32, 0.20),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .bordeaux-card:hover {
+      transform: translateY(-1px);
+      box-shadow:
+        0 16px 28px rgba(82, 18, 32, 0.26),
+        inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .bordeaux-card:active {
+      transform: scale(0.985);
+    }
+
+    .bubble-btn {
+      background: radial-gradient(circle at 30% 25%, #8D2940 0%, #6D1A2B 58%, #521220 100%);
+      box-shadow:
+        0 10px 22px rgba(82, 18, 32, 0.34),
+        inset 0 2px 5px rgba(255, 255, 255, 0.28),
+        inset 0 -3px 7px rgba(42, 7, 15, 0.42);
+      transition: transform 0.16s ease;
+    }
+
+    .bubble-btn:hover { transform: scale(1.05); }
+    .bubble-btn:active { transform: scale(0.95); }
+
+    .diamond-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 20px;
+      height: 20px;
+      border-radius: 999px;
+      background: #FAF8F5;
+      border: 1.5px solid #D4AF37;
+      box-shadow: 0 2px 6px rgba(43, 29, 32, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 6px; }
+    .scroll-area::-webkit-scrollbar-thumb {
+      background: rgba(109, 26, 43, 0.22);
+      border-radius: 999px;
+    }
+
+    .protected-media {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-user-drag: none;
+      -webkit-touch-callout: none;
+      pointer-events: none;
+    }
+
+    /* Grade dupla responsiva: Atenção + CUB regional */
+    .info-dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      align-items: start;
+    }
+
+    @media (max-width: 340px) {
+      .info-dual-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Barra inferior fixa alinhada ao container central (900px máx.) sem sobrepor o botão 48x48 */
+    .fixed-bottom-dock {
+      position: fixed;
+      bottom: max(16px, env(safe-area-inset-bottom));
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 900px;
+      padding: 0 16px;
+      pointer-events: none;
+      z-index: 30;
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-end;
+      gap: 12px;
+    }
+
+    @media (min-width: 768px) {
+      .fixed-bottom-dock {
+        padding: 0 28px;
+      }
+    }
+
+    .fixed-bottom-dock > * {
+      pointer-events: auto;
+    }
+
+    /* Estilos limpos para Impressão / Salvar PDF */
+    @media print {
+      body { background: #ffffff !important; display: block !important; }
+      .app-shell, .fixed-bottom-dock, #toast, #modal-backdrop { display: none !important; }
+      #print-area { display: block !important; padding: 24px; font-family: 'Inter', sans-serif; color: #2B1D20; }
+    }
+  </style>
+</head>
+<body>
+  <div id="print-area" class="hidden"></div>
+  <div class="app-shell" id="app">
+    <!-- Container principal rolável das telas -->
+    <main id="screen-container" class="scroll-area flex-1 w-full px-4 md:px-7 pt-4 md:pt-6 pb-28"></main>
+
+    <!-- Dock inferior fixo: barra de custos (apenas no Checklist) + botão flutuante 48x48px -->
+    <div class="fixed-bottom-dock">
+      <div id="fixed-cost-bar" class="hidden flex-1 min-w-0">
+        <div class="bg-[#6D1A2B] text-white rounded-2xl px-4 md:px-6 py-1.5 shadow-xl flex items-center justify-around gap-3 border border-white/15 h-[52px]">
+          <div class="min-w-0 flex flex-col justify-center">
+            <span class="text-[8px] md:text-[9px] uppercase tracking-wider text-rose-100/80 font-semibold leading-none">Custo Estimado</span>
+            <span id="fixed-est-value" class="text-[12px] md:text-sm font-bold leading-tight truncate mt-0.5">R$ 0,00</span>
+          </div>
+          <div class="w-px h-6 bg-white/20 shrink-0"></div>
+          <div class="min-w-0 flex flex-col justify-center">
+            <span class="text-[8px] md:text-[9px] uppercase tracking-wider text-rose-100/80 font-semibold leading-none">Custo Real</span>
+            <span id="fixed-real-value" class="text-[12px] md:text-sm font-bold leading-tight truncate mt-0.5">R$ 0,00</span>
+          </div>
+        </div>
+        <div id="fixed-items-counter" class="text-[9px] md:text-[10px] text-[#6D1A2B] font-semibold px-2 pt-0.5 truncate"></div>
+      </div>
+
+      <!-- Botão flutuante 48x48px (Home / Meu Perfil) -->
+      <button
+        type="button"
+        id="profile-bubble-btn"
+        onclick="handleBubbleClick()"
+        aria-label="Meu Perfil"
+        class="bubble-btn relative w-12 h-12 rounded-full flex items-center justify-center text-white cursor-pointer border-2 border-[#FAF8F5]/95 shadow-lg shrink-0"
+      ></button>
+    </div>
+
+    <!-- Modal reutilizável -->
+    <div id="modal-backdrop" class="hidden fixed inset-0 bg-[#2B1D20]/55 backdrop-blur-[2px] z-50 flex items-end sm:items-center justify-center p-4">
+      <div class="bg-[#FAF8F5] w-full max-w-md rounded-3xl p-5 shadow-2xl border border-[#E5D6DA] max-h-[85vh] overflow-y-auto">
+        <div class="flex items-start justify-between gap-3 mb-3">
+          <h3 id="modal-title" class="text-lg font-bold text-[#6D1A2B] leading-snug"></h3>
+          <button type="button" onclick="closeModal()" aria-label="Fechar" class="w-8 h-8 rounded-full bg-[#EFE1E5] text-[#6D1A2B] font-bold flex items-center justify-center shrink-0">✕</button>
+        </div>
+        <div id="modal-body" class="text-sm text-[#2B1D20] space-y-3"></div>
+      </div>
+    </div>
+
+    <!-- Toast de feedback -->
+    <div id="toast" class="hidden fixed top-6 left-1/2 -translate-x-1/2 bg-[#2B1D20] text-white text-xs font-medium px-4 py-2 rounded-full shadow-lg z-50 whitespace-nowrap"></div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // CONSTANTES, DADOS BASE E PERSISTÊNCIA
+    // =========================================================================
+    const STORAGE_KEY = 'obrai_app_state_v2';
+    const FREE_MAX_PROJECTS = 3;
+    const FREE_MAX_FAVORITES = 5;
+    const MAX_PORTFOLIO_IMAGES = 10;
+    const FREE_BIO_MAX_LENGTH = 120;
+    const PREMIUM_BIO_MAX_LENGTH = 240;
+
+    const PREMIUM_BASE_PRICES = {
+      annual: 179.90,
+      monthly: 19.90
+    };
+
+    const VALID_COUPONS = {
+      OBRAI10: 10,
+      BEMVINDO20: 20,
+      OBRAI50: 50
+    };
+
+    const STATES_CUB = {
+      SC: { name: 'Santa Catarina', cub: 'R$ 2.860,00 / m²' },
+      SP: { name: 'São Paulo', cub: 'R$ 2.740,00 / m²' },
+      PR: { name: 'Paraná', cub: 'R$ 2.580,00 / m²' },
+      RS: { name: 'Rio Grande do Sul', cub: 'R$ 2.610,00 / m²' },
+      RJ: { name: 'Rio de Janeiro', cub: 'R$ 2.690,00 / m²' },
+      MG: { name: 'Minas Gerais', cub: 'R$ 2.480,00 / m²' },
+      BA: { name: 'Bahia', cub: 'R$ 2.310,00 / m²' },
+      GO: { name: 'Goiás', cub: 'R$ 2.420,00 / m²' }
+    };
+
+    const ENVIRONMENTS = [
+      'Cozinha',
+      'Banheiro',
+      'Sala',
+      'Quarto',
+      'Lavanderia',
+      'Varanda',
+      'Área Gourmet'
+    ];
+
+    const ENV_SPECIFIC_ITEMS = {
+      Cozinha: [
+        'Bancada em pedra natural ou quartzo',
+        'Cuba inox, torneira gourmet e sifão',
+        'Revestimento de parede (frontão / backsplash)',
+        'Pontos elétricos para forno, cooktop e coifa',
+        'Marcenaria planejada (armários superiores e inferiores)'
+      ],
+      Banheiro: [
+        'Impermeabilização do box e piso',
+        'Box em vidro temperado e ralo linear',
+        'Vaso sanitário, cuba e metais',
+        'Nicho embutido e espelheira com iluminação',
+        'Ventilação / exaustor e iluminação anti-umidade'
+      ],
+      Sala: [
+        'Pintura de paredes e teto',
+        'Piso vinílico, laminado ou porcelanato',
+        'Rodapés e sanca / forro de gesso',
+        'Projeto de iluminação (spots, trilho ou pendente)',
+        'Pontos de tomada e passagem para TV / internet'
+      ],
+      Quarto: [
+        'Pintura suave e acabamento de paredes',
+        'Piso confortável e rodapés',
+        'Guarda-roupa ou closet planejado',
+        'Cortina / persiana e blackout',
+        'Pontos elétricos e interruptores paralelos na cabeceira'
+      ],
+      Lavanderia: [
+        'Tanque, torneira e pontos de máquina de lavar',
+        'Bancada de apoio e armários aéreos',
+        'Revestimento lavável nas paredes molhadas',
+        'Varal de teto ou retrátil',
+        'Ventilação e ralo com grelha escamoteável'
+      ],
+      Varanda: [
+        'Impermeabilização do piso e peitoril',
+        'Fechamento de vidro / cortina de vidro',
+        'Piso antiderrapante para área externa',
+        'Guarda-corpo e proteção contra chuva',
+        'Iluminação externa vedada (IP65) e ponto para plantas'
+      ],
+      'Área Gourmet': [
+        'Churrasqueira, coifa e duto de exaustão',
+        'Bancada em pedra com cuba e torneira',
+        'Armários resistentes à umidade/calor',
+        'Pontos elétricos para cervejeira, cooktop e som',
+        'Revestimento térmico e mesa de refeições'
+      ]
+    };
+
+    const PROFESSIONALS = [
+      {
+        id: 'pro-1',
+        name: 'Camila Ferreira Arquitetura',
+        role: 'Arquiteta',
+        doc: 'CAU A128450-SC',
+        city: 'Chapecó - SC',
+        phone: '5549999001122',
+        phoneLabel: '(49) 99900-1122',
+        isPremium: true,
+        bio: 'Projetos residenciais contemporâneos com foco em otimização de espaços, marcenaria sob medida e acompanhamento de obra.',
+        keywords: ['Interiores', 'Cozinha', 'Área Gourmet', 'Residencial', 'Reforma', 'Iluminação'],
+        images: [
+          { url: 'https://placehold.co/600x400/6D1A2B/FAF8F5?text=Cozinha+Gourmet' },
+          { url: 'https://placehold.co/600x400/521220/FAF8F5?text=Sala+Integrada' }
+        ]
+      },
+      {
+        id: 'pro-2',
+        name: 'Rafael Souza Engenharia',
+        role: 'Engenheiro',
+        doc: 'CREA 089412-SC',
+        city: 'Florianópolis - SC',
+        phone: '5548998112233',
+        phoneLabel: '(48) 99811-2233',
+        isPremium: true,
+        bio: 'Laudos técnicos, emissão de ART, reforço estrutural e compatibilização elétrica e hidráulica para reformas seguras.',
+        keywords: ['Estrutural', 'ART', 'Elétrica', 'Hidráulica', 'Laudo'],
+        images: [
+          { url: 'https://placehold.co/600x400/6D1A2B/FAF8F5?text=Obra+Estrutural' }
+        ]
+      },
+      {
+        id: 'pro-3',
+        name: 'Estúdio Clara Mendes',
+        role: 'Designer de Interiores',
+        doc: 'ABD 44120',
+        city: 'Curitiba - PR',
+        phone: '5541997223344',
+        phoneLabel: '(41) 99722-3344',
+        isPremium: false,
+        bio: 'Consultoria de cores, mobiliário, iluminação decorativa e ambientação completa de salas, quartos e varandas.',
+        keywords: ['Varanda', 'Decoração', 'Cores', 'Quarto'],
+        images: []
+      },
+      {
+        id: 'pro-4',
+        name: 'Mestre João Acabamentos',
+        role: 'Empreiteiro',
+        doc: 'CNPJ 32.145.678/0001-90',
+        city: 'Chapecó - SC',
+        phone: '5549996334455',
+        phoneLabel: '(49) 99633-4455',
+        isPremium: false,
+        bio: 'Execução de revestimentos, porcelanato grande formato, pintura fina, gesso e pequenas reformas residenciais.',
+        keywords: ['Porcelanato', 'Pintura', 'Gesso', 'Banheiro'],
+        images: []
+      }
+    ];
+
+    const BLOCKED_WORDS = ['idiota', 'burro', 'golpe', 'fraude', 'piramide', 'pirâmide', 'cassino', 'aposta', 'bet', 'xxx'];
+
+    function buildDefaultStages(envName, reformType) {
+      const specificItems = ENV_SPECIFIC_ITEMS[envName] || ENV_SPECIFIC_ITEMS.Sala;
+      const stages = [
+        {
+          id: 'st-plan',
+          title: '1. Planejamento Visual e Medidas',
+          open: true,
+          items: [
+            { id: 'i-p1', name: 'Moodboard, paleta de cores e referências', cost: 0, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+            { id: 'i-p2', name: 'Trena e levantamento de medidas do ambiente', cost: 60, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] }
+          ]
+        }
+      ];
+
+      if (reformType === 'funcional' || reformType === 'estrutural') {
+        stages.push({
+          id: 'st-tech',
+          title: 'Técnico e Regularização (ART / RRT)',
+          open: false,
+          items: [
+            { id: 'i-t1', name: 'Emissão de ART ou RRT com profissional habilitado', cost: 450, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+            { id: 'i-t2', name: 'Aprovação no condomínio / prefeitura (se aplicável)', cost: 0, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] }
+          ]
+        });
+      }
+
+      stages.push({
+        id: 'st-prep',
+        title: '2. Demolição, Preparação e Instalações',
+        open: false,
+        items: [
+          { id: 'i-d1', name: 'Proteção de pisos existentes e áreas comuns', cost: 180, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+          { id: 'i-d2', name: 'Revisão de pontos elétricos e hidráulicos', cost: 650, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+          { id: 'i-d3', name: 'Remoção de entulho e caçamba', cost: 420, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] }
+        ]
+      });
+
+      if (reformType === 'estrutural') {
+        stages.push({
+          id: 'st-struct',
+          title: 'Obra Estrutural e Segurança',
+          open: false,
+          items: [
+            { id: 'i-s1', name: 'Laudo estrutural / verificação de vigas e pilares', cost: 1200, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+            { id: 'i-s2', name: 'Reforço estrutural conforme projeto assinado', cost: 0, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] }
+          ]
+        });
+      }
+
+      stages.push({
+        id: 'st-env',
+        title: `3. Itens de ${envName}`,
+        open: false,
+        items: specificItems.map((name, idx) => ({
+          id: `i-e${idx + 1}`,
+          name,
+          cost: 0,
+          realCost: 0,
+          done: false,
+          note: '',
+          noteOpen: false,
+          links: [''],
+          images: []
+        }))
+      });
+
+      stages.push({
+        id: 'st-finish',
+        title: '4. Acabamentos Finais e Entrega',
+        open: false,
+        items: [
+          { id: 'i-f1', name: 'Limpeza pós-obra e remoção de resíduos finos', cost: 350, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] },
+          { id: 'i-f2', name: 'Vistoria final de pintura, tomadas e vedações', cost: 0, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] }
+        ]
+      });
+
+      return stages;
+    }
+
+    function createInitialState() {
+      return {
+        route: 'home',
+        history: [],
+        draft: {
+          stateCode: 'SC',
+          environment: 'Quarto',
+          customEnvironment: '',
+          isAddingCustomEnv: false,
+          hasArchitect: false,
+          reformType: 'estetica',
+          budgetCap: ''
+        },
+        projects: [
+          {
+            id: 'proj-default-1',
+            name: 'Quarto',
+            baseEnv: 'Quarto',
+            stateCode: 'SC',
+            areaM2: '14',
+            budgetCap: '',
+            reformType: 'estetica',
+            hasArchitect: false,
+            connectedProId: null,
+            connectedAt: null,
+            stages: buildDefaultStages('Quarto', 'estetica')
+          }
+        ],
+        activeProjectId: 'proj-default-1',
+        attentionExpanded: false,
+        cubExpanded: false,
+        proTab: 'all',
+        proSearch: '',
+        proCategoryFilter: 'Todas',
+        proCityFilter: 'Todas',
+        favoritePros: ['pro-1'],
+        loginFormOpen: false,
+        dataSectionOpen: false,
+        proBioError: '',
+        premiumModeOverride: null,
+        selectedPremiumPlan: 'annual',
+        couponInput: '',
+        appliedCoupon: null,
+        couponError: '',
+        connectedRequests: [],
+        activeConnectedId: null,
+        user: {
+          loggedIn: false,
+          name: 'Visitante',
+          email: '',
+          phone: '',
+          city: 'Chapecó - SC',
+          activeMode: 'pf',
+          isPremiumPF: false,
+          isPremiumPro: false,
+          premiumPlan: null,
+          proStatus: 'none', // none | pending | approved
+          proName: '',
+          proRole: '',
+          proDoc: '',
+          proCity: '',
+          proPhone: '',
+          proBio: '',
+          proSocialLink: '',
+          proTermsAccepted: false,
+          proImages: []
+        }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const base = createInitialState();
+        return {
+          ...base,
+          ...parsed,
+          draft: { ...base.draft, ...(parsed.draft || {}) },
+          user: { ...base.user, ...(parsed.user || {}) },
+          connectedRequests: Array.isArray(parsed.connectedRequests) ? parsed.connectedRequests : []
+        };
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        // Ignora erro de quota do localStorage
+      }
+    }
+
+    // =========================================================================
+    // UTILITÁRIOS E ÍCONES SVG
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatBRL(value) {
+      const n = Number(value) || 0;
+      return n.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function diamondIconSvg(cls = 'w-3 h-3') {
+      return `<svg class="${cls} shrink-0" viewBox="0 0 24 24" fill="#F4C542" stroke="#9B7B16" stroke-width="1.8" stroke-linejoin="round"><polygon points="6 3 18 3 22 9 12 21 2 9 6 3"/></svg>`;
+    }
+
+    function userIconSvg(cls = 'w-5 h-5') {
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
+    }
+
+    function hardHatIconSvg(cls = 'w-5 h-5') {
+      return `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v2z"/><path d="M10 10V5a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v5"/><path d="M4 15v-3a8 8 0 0 1 16 0v3"/></svg>`;
+    }
+
+    function renderWordmark(sizeClass = 'text-4xl') {
+      return `
+        <span class="obrai-wordmark ${sizeClass}" aria-label="Obraí?">
+          <span>Obra</span><span class="obrai-i-wrap">ı<svg class="obrai-roof-accent" viewBox="0 0 24 14" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11L12 3L21 11"/></svg></span><span class="obrai-qmark">?</span>
+        </span>
+      `;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'Copiado!');
+      } catch (e) {
+        showToast('Não foi possível copiar.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function hasAnyPremium() {
+      return Boolean(state.user.isPremiumPF || state.user.isPremiumPro);
+    }
+
+    function getActiveProject() {
+      return state.projects.find(p => p.id === state.activeProjectId) || state.projects[0] || null;
+    }
+
+    function calcProjectEstimatedTotal(p) {
+      if (!p) return 0;
+      return p.stages.reduce((sum, st) => sum + st.items.reduce((s, it) => s + (it.done ? Number(it.cost || 0) : 0), 0), 0);
+    }
+
+    function calcProjectRealTotal(p) {
+      if (!p) return 0;
+      return p.stages.reduce((sum, st) => sum + st.items.reduce((s, it) => s + (it.done ? Number(it.realCost || 0) : 0), 0), 0);
+    }
+
+    function updateFixedCostBar() {
+      const p = getActiveProject();
+      if (!p) return;
+      const estEl = document.getElementById('fixed-est-value');
+      const realEl = document.getElementById('fixed-real-value');
+      const cntEl = document.getElementById('fixed-items-counter');
+      if (estEl) estEl.textContent = formatBRL(calcProjectEstimatedTotal(p));
+      if (realEl) realEl.textContent = formatBRL(calcProjectRealTotal(p));
+      const total = p.stages.reduce((s, st) => s + st.items.length, 0);
+      const done = p.stages.reduce((s, st) => s + st.items.filter(i => i.done).length, 0);
+      if (cntEl) cntEl.textContent = `${done} de ${total} itens marcados`;
+    }
+
+    function validateProBio(bio) {
+      const text = String(bio || '').trim();
+      if (!text) return { ok: true, error: '' };
+      if (/(https?:\/\/|www\.|bit\.ly|tinyurl|t\.me|wa\.me|\.[a-z]{2,}\/)/i.test(text)) {
+        return { ok: false, error: 'Links e encurtadores não são permitidos na frase exibida.' };
+      }
+      const lower = text.toLowerCase();
+      const found = BLOCKED_WORDS.find(w => lower.includes(w));
+      if (found) {
+        return { ok: false, error: 'A frase contém um termo não permitido pelas diretrizes do app.' };
+      }
+      return { ok: true, error: '' };
+    }
+
+    // =========================================================================
+    // NAVEGAÇÃO COM HISTÓRICO
+    // =========================================================================
+    function navigate(route) {
+      if (state.route && state.route !== route) {
+        state.history = Array.isArray(state.history) ? state.history : [];
+        state.history.push(state.route);
+        if (state.history.length > 20) state.history.shift();
+      }
+      state.route = route;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function goBack() {
+      if (Array.isArray(state.history) && state.history.length > 0) {
+        state.route = state.history.pop();
+      } else {
+        state.route = 'home';
+      }
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'auto' });
+    }
+
+    function openPremiumPage(modeOverride) {
+      state.premiumModeOverride = modeOverride || null;
+      navigate('premium');
+    }
+
+    function selectPremiumPlan(plan) {
+      state.selectedPremiumPlan = plan === 'monthly' ? 'monthly' : 'annual';
+      render();
+    }
+
+    function handleBubbleClick() {
+      if (state.route === 'profile') {
+        navigate('home');
+      } else {
+        navigate('profile');
+      }
+    }
+
+    function renderBubbleButton() {
+      const btn = document.getElementById('profile-bubble-btn');
+      if (!btn) return;
+      const isProfile = state.route === 'profile';
+      const showDiamond = hasAnyPremium();
+      btn.setAttribute('aria-label', isProfile ? 'Voltar para Home' : 'Meu Perfil');
+      btn.innerHTML = `
+        ${isProfile
+          ? `<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>`
+          : (state.user.proStatus === 'approved' && state.user.activeMode === 'pro'
+            ? hardHatIconSvg('w-5 h-5')
+            : userIconSvg('w-5 h-5'))}
+        ${showDiamond ? `<span class="diamond-badge">${diamondIconSvg('w-2.5 h-2.5')}</span>` : ''}
+      `;
+    }
+
+    // =========================================================================
+    // TELA 1: HOME (1 coluna no celular, 2 colunas no tablet >= 768px)
+    // =========================================================================
+    function renderHome(container) {
+      const showConnectedCard = Boolean(state.user.isPremiumPro);
+      const allReqs = Array.isArray(state.connectedRequests) ? state.connectedRequests : [];
+      const pendingCount = allReqs.filter(r => r.status === 'pending').length;
+      const acceptedCount = allReqs.filter(r => r.status === 'accepted').length;
+      const totalBadge = pendingCount + acceptedCount;
+
+      container.innerHTML = `
+        <div class="min-h-[82vh] flex flex-col justify-between py-6 md:py-10 space-y-6">
+          <div class="text-center pt-6 md:pt-10 space-y-3">
+            <div>${renderWordmark('text-6xl md:text-7xl')}</div>
+            <p class="text-sm md:text-base text-[#6E585E] max-w-[300px] md:max-w-md mx-auto leading-relaxed">
+              Planeje sua reforma por ambiente, acompanhe custos e encontre profissionais de confiança.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 md:gap-4">
+            <button type="button" onclick="navigate('start')" class="bordeaux-card md:col-span-2 w-full text-left text-white rounded-3xl p-5 md:p-6 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-base md:text-lg font-bold">Nova reforma</div>
+                <div class="text-xs md:text-sm text-rose-100/90 mt-0.5">Configure estado, ambiente e tipo de obra</div>
+              </div>
+              <span class="text-2xl text-rose-100">›</span>
+            </button>
+
+            <button type="button" onclick="navigate('projects')" class="bg-white hover:bg-[#FDF9FA] border border-[#E5D6DA] w-full text-left rounded-3xl p-5 md:p-6 flex items-center justify-between gap-3 shadow-sm transition">
+              <div>
+                <div class="text-base md:text-lg font-bold text-[#6D1A2B]">Meus ambientes</div>
+                <div class="text-xs md:text-sm text-[#6E585E] mt-0.5">${state.projects.length} ${state.projects.length === 1 ? 'ambiente salvo' : 'ambientes salvos'}</div>
+              </div>
+              <span class="text-2xl text-[#6D1A2B]">›</span>
+            </button>
+
+            <button type="button" onclick="navigate('professionals')" class="bg-white hover:bg-[#FDF9FA] border border-[#E5D6DA] w-full text-left rounded-3xl p-5 md:p-6 flex items-center justify-between gap-3 shadow-sm transition">
+              <div>
+                <div class="text-base md:text-lg font-bold text-[#6D1A2B]">Profissionais cadastrados</div>
+                <div class="text-xs md:text-sm text-[#6E585E] mt-0.5">Arquitetos, engenheiros e prestadores</div>
+              </div>
+              <span class="text-2xl text-[#6D1A2B]">›</span>
+            </button>
+
+            ${showConnectedCard ? `
+              <button type="button" onclick="navigate('connectedProjects')" class="bg-[#F8EFF1] hover:bg-[#EFE1E5] border-2 border-[#6D1A2B] md:col-span-2 w-full text-left rounded-3xl p-5 md:p-6 flex items-center justify-between gap-3 shadow-sm transition">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-base md:text-lg font-bold text-[#6D1A2B]">Projetos Conectados</span>
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#F4C542] to-[#D4AF37] text-[#3E0D19] shadow-sm shrink-0">${diamondIconSvg('w-2.5 h-2.5')} Premium</span>
+                    ${totalBadge > 0 ? `
+                      <span class="px-2 py-0.5 rounded-full ${pendingCount > 0 ? 'bg-amber-500 text-white' : 'bg-[#6D1A2B] text-white'} text-[10px] font-bold shrink-0">
+                        ${pendingCount > 0 ? `${pendingCount} pendente${pendingCount > 1 ? 's' : ''}` : `${acceptedCount} aceito${acceptedCount > 1 ? 's' : ''}`}
+                      </span>
+                    ` : ''}
+                  </div>
+                  <div class="text-xs md:text-sm text-[#6E585E] mt-0.5">
+                    ${pendingCount > 0
+                      ? `${pendingCount} solicitação(ões) aguardando aprovação · ${acceptedCount} aceito(s)`
+                      : `${acceptedCount} ${acceptedCount === 1 ? 'projeto aceito' : 'projetos aceitos'} de clientes`}
+                  </div>
+                </div>
+                <span class="text-2xl text-[#6D1A2B] shrink-0">›</span>
+              </button>
+            ` : ''}
+          </div>
+
+          <div class="text-center text-[11px] md:text-xs text-[#6E585E]/80 pb-2">
+            Seus dados ficam salvos automaticamente no aparelho.
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 2: CONFIGURAÇÃO DA REFORMA ('start')
+    // =========================================================================
+    function renderStart(container) {
+      const d = state.draft;
+      const showTechWarning = (d.reformType === 'funcional' || d.reformType === 'estrutural') && !d.hasArchitect;
+      const showAestheticSuggestion = d.reformType === 'estetica' && !d.hasArchitect;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-[#6D1A2B]">Configurar ambiente</h2>
+            <p class="text-xs md:text-sm text-[#6E585E] mt-0.5">Personalizamos o checklist conforme o tipo da sua reforma.</p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2">
+            <label class="block text-xs font-bold text-[#2B1D20]">Estado (referência CUB)</label>
+            <select onchange="setDraftState(this.value)" class="w-full rounded-2xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm font-semibold text-[#2B1D20]">
+              ${Object.entries(STATES_CUB).map(([code, info]) => `
+                <option value="${code}" ${d.stateCode === code ? 'selected' : ''}>${code} — ${info.name}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2.5">
+            <div class="text-xs font-bold text-[#2B1D20]">Escolha o ambiente</div>
+            <div class="flex flex-wrap gap-2">
+              ${ENVIRONMENTS.map(env => `
+                <button
+                  type="button"
+                  onclick="setDraftEnv('${env}')"
+                  class="px-3.5 py-2 rounded-full text-xs font-semibold border transition ${
+                    !d.isAddingCustomEnv && d.environment === env
+                      ? 'bg-[#6D1A2B] text-white border-[#6D1A2B]'
+                      : 'bg-[#FAF8F5] text-[#2B1D20] border-[#E5D6DA]'
+                  }"
+                >${env}</button>
+              `).join('')}
+              <button
+                type="button"
+                onclick="toggleCustomEnvInput()"
+                class="px-3.5 py-2 rounded-full text-xs font-semibold border border-dashed border-[#6D1A2B] text-[#6D1A2B]"
+              >+ Outro</button>
+            </div>
+            ${d.isAddingCustomEnv ? `
+              <input
+                type="text"
+                value="${escapeHtml(d.customEnvironment)}"
+                oninput="setDraftCustomEnv(this.value)"
+                placeholder="Ex: Escritório, Lavabo..."
+                class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm"
+              />
+            ` : ''}
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2.5">
+            <div class="text-xs font-bold text-[#2B1D20]">Tipo de reforma</div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-2.5">
+              ${[
+                { id: 'estetica', title: 'Estética', desc: 'Pintura, papel de parede, decoração, iluminação e acabamentos simples.' },
+                { id: 'funcional', title: 'Funcional', desc: 'Layout, marcenaria, pontos elétricos/hidráulicos e revestimentos.' },
+                { id: 'estrutural', title: 'Estrutural', desc: 'Demolição de paredes, vigas, pilares ou alterações na estrutura.' }
+              ].map(opt => `
+                <button
+                  type="button"
+                  onclick="setDraftReformType('${opt.id}')"
+                  class="w-full text-left rounded-2xl p-3.5 border-2 transition ${
+                    d.reformType === opt.id ? 'border-[#6D1A2B] bg-[#F8EFF1]' : 'border-[#E5D6DA] bg-[#FAF8F5]'
+                  }"
+                >
+                  <div class="text-xs md:text-sm font-bold text-[#6D1A2B]">${opt.title}</div>
+                  <div class="text-[11px] text-[#6E585E] mt-1 leading-snug">${opt.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2.5">
+            <div class="text-xs font-bold text-[#2B1D20]">Possui arquiteto ou profissional?</div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="setDraftArchitect(true)"
+                class="py-2.5 rounded-2xl text-xs md:text-sm font-bold border-2 transition ${
+                  d.hasArchitect ? 'border-[#6D1A2B] bg-[#6D1A2B] text-white' : 'border-[#E5D6DA] bg-[#FAF8F5] text-[#2B1D20]'
+                }"
+              >Sim</button>
+              <button
+                type="button"
+                onclick="setDraftArchitect(false)"
+                class="py-2.5 rounded-2xl text-xs md:text-sm font-bold border-2 transition ${
+                  !d.hasArchitect ? 'border-[#6D1A2B] bg-[#6D1A2B] text-white' : 'border-[#E5D6DA] bg-[#FAF8F5] text-[#2B1D20]'
+                }"
+              >Não</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2">
+            <label for="draft-budget-cap" class="block text-xs font-bold text-[#2B1D20]">Deseja adicionar um teto de gastos? (opcional)</label>
+            <div class="flex items-center gap-2 rounded-2xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2">
+              <span class="text-xs font-bold text-[#6E585E]">R$</span>
+              <input
+                id="draft-budget-cap"
+                type="number"
+                min="0"
+                step="0.01"
+                value="${escapeHtml(d.budgetCap || '')}"
+                oninput="setDraftBudgetCap(this.value)"
+                placeholder="Deixe em branco se não quiser definir agora"
+                class="w-full bg-transparent text-xs md:text-sm font-semibold text-[#2B1D20] focus:outline-none"
+              />
+            </div>
+            <p class="text-[11px] text-[#6E585E]">Você pode alterar ou adicionar depois direto no checklist do ambiente.</p>
+          </div>
+
+          ${showAestheticSuggestion ? `
+            <div class="rounded-3xl bg-[#F8EFF1] border border-[#6D1A2B]/20 p-4 md:p-5 space-y-2.5">
+              <div class="text-xs md:text-sm font-bold text-[#6D1A2B]">Quer melhorar seu ambiente?</div>
+              <p class="text-[11px] md:text-xs text-[#2B1D20]/85 leading-relaxed">
+                Encontre um profissional cadastrado para te ajudar no planejamento, na escolha dos materiais e no acabamento.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="navigate('professionals')" class="w-full py-2.5 rounded-2xl bg-[#6D1A2B] text-white text-xs font-bold">
+                  Encontre um profissional cadastrado →
+                </button>
+                <button type="button" onclick="openFavoriteProfessionals()" class="w-full py-2.5 rounded-2xl bg-white border border-[#6D1A2B]/30 text-[#6D1A2B] text-xs font-bold">
+                  ♥ Ver meus favoritos (${state.favoritePros.length})
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          ${showTechWarning ? `
+            <div class="rounded-3xl bg-amber-50 border border-amber-300 p-4 md:p-5 space-y-2.5">
+              <div class="text-xs md:text-sm font-bold text-amber-950">⚠ Aviso técnico importante</div>
+              <p class="text-[11px] md:text-xs text-amber-950/90 leading-relaxed">
+                Para reformas <strong>${d.reformType === 'estrutural' ? 'estruturais' : 'funcionais'}</strong>, é obrigatória a emissão de <strong>ART/RRT</strong> por um arquiteto ou engenheiro habilitado para garantir segurança técnica e conformidade legal.
+              </p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <button type="button" onclick="navigate('professionals')" class="w-full py-2.5 rounded-2xl bg-[#6D1A2B] text-white text-xs font-bold">
+                  Ver profissionais cadastrados →
+                </button>
+                <button type="button" onclick="openFavoriteProfessionals()" class="w-full py-2.5 rounded-2xl bg-white border border-amber-400 text-amber-950 text-xs font-bold">
+                  ♥ Ver meus favoritos (${state.favoritePros.length})
+                </button>
+              </div>
+            </div>
+          ` : ''}
+
+          <button type="button" onclick="generateChecklistFromDraft()" class="bordeaux-card w-full text-white font-bold py-3.5 rounded-2xl text-sm">
+            Gerar checklist →
+          </button>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 3: MEUS AMBIENTES ('projects')
+    // =========================================================================
+    function renderProjects(container) {
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="flex items-center justify-between">
+            <h2 class="text-xl md:text-2xl font-bold text-[#6D1A2B]">Meus ambientes</h2>
+            <button type="button" onclick="startNewReformFromProjects()" class="px-3.5 py-2 rounded-full bg-[#6D1A2B] text-white text-xs font-bold">+ Novo</button>
+          </div>
+
+          ${state.projects.length === 0 ? `
+            <div class="bg-white rounded-3xl p-6 border border-[#E5D6DA] text-center space-y-2">
+              <p class="text-sm font-bold text-[#6D1A2B]">Nenhum ambiente salvo ainda</p>
+              <button type="button" onclick="navigate('start')" class="px-4 py-2 rounded-xl bg-[#6D1A2B] text-white text-xs font-bold">Iniciar nova reforma</button>
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${state.projects.map(p => {
+                const total = p.stages.reduce((s, st) => s + st.items.length, 0);
+                const done = p.stages.reduce((s, st) => s + st.items.filter(i => i.done).length, 0);
+                const pct = total ? Math.round((done / total) * 100) : 0;
+                const est = calcProjectEstimatedTotal(p);
+                const real = calcProjectRealTotal(p);
+                return `
+                  <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-3 shadow-sm">
+                    <div class="flex items-start justify-between gap-2">
+                      <button type="button" onclick="openProjectChecklist('${p.id}')" class="text-left min-w-0 flex-1">
+                        <div class="text-base font-bold text-[#6D1A2B] truncate">${escapeHtml(p.name)}</div>
+                        <div class="text-xs text-[#6E585E] mt-0.5">${escapeHtml(p.stateCode)} · ${done}/${total} itens (${pct}%)</div>
+                      </button>
+                      <button type="button" onclick="confirmDeleteProject('${p.id}')" aria-label="Excluir ambiente" class="w-8 h-8 rounded-full bg-[#F8EFF1] text-[#6D1A2B] text-xs flex items-center justify-center shrink-0">🗑</button>
+                    </div>
+
+                    <div class="w-full h-1.5 bg-[#EFE1E5] rounded-full overflow-hidden">
+                      <div class="h-full bg-[#6D1A2B] rounded-full" style="width:${pct}%"></div>
+                    </div>
+
+                    <div class="flex items-center justify-between text-[11px] md:text-xs">
+                      <span class="text-[#6E585E]">Est.: <strong class="text-[#2B1D20]">${formatBRL(est)}</strong></span>
+                      <span class="text-[#6E585E]">Real: <strong class="text-[#6D1A2B]">${formatBRL(real)}</strong></span>
+                      <button type="button" onclick="openProjectChecklist('${p.id}')" class="font-bold text-[#6D1A2B]">Abrir →</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 4: CHECKLIST DO AMBIENTE ('checklist')
+    // =========================================================================
+    function renderChecklist(container) {
+      const p = getActiveProject();
+      if (!p) {
+        container.innerHTML = `<div class="p-6 text-center text-xs text-[#6E585E]">Nenhum ambiente selecionado.</div>`;
+        return;
+      }
+
+      const cubInfo = STATES_CUB[p.stateCode] || STATES_CUB.SC;
+      const connectedPro = p.connectedProId ? PROFESSIONALS.find(pro => pro.id === p.connectedProId) : null;
+      const reformLabel = p.reformType === 'estrutural' ? 'Estrutural' : (p.reformType === 'funcional' ? 'Funcional' : 'Estética');
+      const archLabel = p.hasArchitect ? 'Com Arquiteto' : 'Sem Arquiteto';
+
+      const totalItems = p.stages.reduce((s, st) => s + st.items.length, 0);
+      const doneItems = p.stages.reduce((s, st) => s + st.items.filter(i => i.done).length, 0);
+      const globalPct = totalItems ? Math.round((doneItems / totalItems) * 100) : 0;
+
+      const budgetCapVal = Number(p.budgetCap) || 0;
+      const totalEstChecked = calcProjectEstimatedTotal(p);
+      const totalRealChecked = calcProjectRealTotal(p);
+      const budgetRefVal = totalRealChecked > 0 ? totalRealChecked : totalEstChecked;
+      const budgetPct = budgetCapVal > 0 ? Math.round((budgetRefVal / budgetCapVal) * 100) : 0;
+      const budgetBarColor = budgetPct > 100 ? 'bg-red-600' : (budgetPct >= 85 ? 'bg-amber-500' : 'bg-emerald-600');
+
+      const stageTips = {
+        'st-plan': 'Meça paredes, portas e altura do teto antes de comprar móveis ou tinta.',
+        'st-tech': 'Consulte um arquiteto ou engenheiro habilitado para emissão de ART/RRT.',
+        'st-prep': 'Proteja pisos existentes e registre tubulações com fotos antes de fechar paredes.',
+        'st-env': 'Confira prazos de entrega de revestimentos e marcenaria para evitar atrasos.',
+        'st-finish': 'Faça a vistoria final com boa iluminação natural antes de liberar a última parcela.',
+        'st-struct': 'Nunca remova paredes ou faça cortes estruturais sem laudo técnico assinado.'
+      };
+
+      container.innerHTML = `
+        <div class="space-y-4 pb-6">
+          <!-- Header: SOMENTE ← Obras à esquerda e logo Obraí? centralizada (sem botão Resumo no topo) -->
+          <div class="flex items-center justify-between gap-2">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B] whitespace-nowrap">← Obras</button>
+            ${renderWordmark('text-3xl md:text-4xl')}
+            <span class="w-12 shrink-0"></span>
+          </div>
+
+          <!-- Card branco de resumo do ambiente -->
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] shadow-sm space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 min-w-0 flex-1">
+                <input
+                  id="checklist-env-name-input"
+                  type="text"
+                  value="${escapeHtml(p.name)}"
+                  onchange="renameProject('${p.id}', this.value)"
+                  class="flex-1 min-w-0 text-lg md:text-xl font-bold text-[#6D1A2B] bg-transparent border-b border-transparent focus:border-[#6D1A2B] focus:outline-none pb-0.5 truncate"
+                />
+                <button
+                  type="button"
+                  onclick="focusProjectNameEdit()"
+                  aria-label="Editar nome do ambiente"
+                  title="Editar nome do ambiente"
+                  class="w-7 h-7 rounded-full bg-[#F8EFF1] text-[#6D1A2B] hover:bg-[#EFE1E5] flex items-center justify-center shrink-0 transition"
+                >
+                  <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+                </button>
+              </div>
+              <span class="px-2.5 py-0.5 rounded-full bg-[#F8EFF1] text-[#6D1A2B] text-xs font-bold shrink-0">${globalPct}%</span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs md:text-sm text-[#6E585E] truncate">
+                ${escapeHtml(p.baseEnv || p.name)} · ${escapeHtml(p.stateCode)} · ${archLabel}${p.areaM2 ? ` · ${escapeHtml(p.areaM2)} m²` : ''}
+              </div>
+              <button
+                type="button"
+                onclick="navigate('start')"
+                class="px-3 py-1 rounded-full bg-[#F8EFF1] text-[#6D1A2B] border border-[#E5D6DA] text-[10px] md:text-xs font-bold shrink-0"
+              >Alterar tipo</button>
+            </div>
+
+            <div class="w-full h-1.5 bg-[#EFE1E5] rounded-full overflow-hidden">
+              <div class="h-full bg-[#6D1A2B] rounded-full transition-all" style="width:${globalPct}%"></div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 text-[11px] md:text-xs pt-1 border-t border-[#F8EFF1]">
+              <span class="text-[#6E585E] font-medium">Área do ambiente (m²) · ${reformLabel}</span>
+              <input
+                type="number"
+                min="0"
+                step="0.5"
+                value="${escapeHtml(p.areaM2)}"
+                onchange="updateProjectArea('${p.id}', this.value)"
+                placeholder="0"
+                class="w-24 text-right rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-2.5 py-1.5 font-semibold text-xs md:text-sm"
+              />
+            </div>
+
+            <div class="pt-1.5 border-t border-[#F8EFF1] space-y-1.5">
+              <div class="flex items-center justify-between gap-2 text-[11px] md:text-xs">
+                <span class="font-semibold text-[#2B1D20]">
+                  ${budgetCapVal > 0 ? `Teto: <strong class="${budgetPct > 100 ? 'text-red-600' : 'text-[#6D1A2B]'}">${formatBRL(budgetCapVal)}</strong> (${budgetPct}% usado)` : 'Sem teto definido'}
+                </span>
+                <button
+                  type="button"
+                  onclick="openEditBudgetCapModal('${p.id}')"
+                  class="px-2.5 py-1 rounded-full bg-[#F8EFF1] border border-[#E5D6DA] text-[#6D1A2B] text-[10px] font-bold shrink-0"
+                >${budgetCapVal > 0 ? 'Editar teto' : '+ Adicionar teto'}</button>
+              </div>
+              ${budgetCapVal > 0 ? `
+                <div class="w-full h-1.5 bg-[#EFE1E5] rounded-full overflow-hidden">
+                  <div class="h-full ${budgetBarColor} rounded-full transition-all" style="width:${Math.min(100, budgetPct)}%"></div>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Cards recolhíveis lado a lado: Atenção + CUB regional (independentes) -->
+          <div class="info-dual-grid">
+            <div class="bg-[#F8EFF1] border border-[#6D1A2B]/20 rounded-2xl p-3.5 md:p-4">
+              <button type="button" onclick="toggleAttention()" class="w-full flex items-center justify-between text-[11px] md:text-xs font-bold text-[#6D1A2B]">
+                <span>⚠ Atenção</span>
+                <span>${state.attentionExpanded ? '−' : '+'}</span>
+              </button>
+              ${state.attentionExpanded ? `
+                <div class="pt-2.5 text-[11px] md:text-xs text-[#2B1D20]/85 leading-relaxed space-y-2">
+                  <p>Os valores somam no total <strong>apenas quando você marca o check</strong> de cada item.</p>
+                  <p>
+                    ${p.reformType === 'funcional' || p.reformType === 'estrutural'
+                      ? `Para reformas <strong>${reformLabel.toLowerCase()}s</strong>, é obrigatória a responsabilidade técnica (<strong>ART/RRT</strong>) de arquiteto ou engenheiro habilitado.`
+                      : `Mesmo em reformas <strong>estéticas</strong>, contar com um arquiteto ou designer ajuda no planejamento e controle de custos.`}
+                  </p>
+                  <div class="space-y-1.5">
+                    <button type="button" onclick="navigate('professionals')" class="w-full py-2 px-2.5 rounded-xl bg-[#6D1A2B] text-white text-[10px] md:text-xs font-bold">
+                      Ver profissionais cadastrados →
+                    </button>
+                    ${!p.hasArchitect ? `
+                      <button type="button" onclick="openFavoriteProfessionals()" class="w-full py-2 px-2.5 rounded-xl bg-white border border-[#6D1A2B]/30 text-[#6D1A2B] text-[10px] md:text-xs font-bold">
+                        ♥ Ver meus favoritos (${state.favoritePros.length})
+                      </button>
+                    ` : ''}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div class="bg-white border border-[#E5D6DA] rounded-2xl p-3.5 md:p-4">
+              <button type="button" onclick="toggleCub()" class="w-full flex items-center justify-between text-[11px] md:text-xs font-bold text-[#6D1A2B]">
+                <span>CUB ${escapeHtml(p.stateCode)}</span>
+                <span>${state.cubExpanded ? '−' : '+'}</span>
+              </button>
+              ${state.cubExpanded ? `
+                <div class="pt-2.5 text-[11px] md:text-xs text-[#2B1D20]/85 space-y-1.5 leading-relaxed">
+                  <div class="font-bold text-[#6D1A2B]">${escapeHtml(cubInfo.cub)}</div>
+                  <p class="text-[10px] md:text-[11px] text-[#6E585E]">
+                    O <strong>CUB</strong> é um valor de referência da construção civil (custo médio por m² publicado pelos Sinduscons estaduais).
+                  </p>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+
+          <!-- Etapas em bordô (ao fechar o card, nada interno aparece) -->
+          ${p.stages.map((st, sIdx) => {
+            const stTotal = st.items.length;
+            const stDone = st.items.filter(i => i.done).length;
+            const stPct = stTotal ? Math.round((stDone / stTotal) * 100) : 0;
+            const stSubtotal = st.items.reduce((sum, it) => sum + (it.done ? Number(it.cost || 0) : 0), 0);
+            const tipText = stageTips[st.id] || 'Revise medidas, prazos e orçamentos antes de confirmar cada item.';
+
+            return `
+              <div class="bg-white rounded-3xl border border-[#E5D6DA] shadow-sm overflow-hidden">
+                <button type="button" onclick="toggleStage(${sIdx})" class="w-full px-4 md:px-5 py-3.5 bg-[#6D1A2B] hover:bg-[#5B1524] transition text-left">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="text-sm md:text-base font-bold text-white leading-snug">${escapeHtml(st.title)}</div>
+                      <div class="text-[11px] md:text-xs text-rose-100/85 mt-0.5">${stDone}/${stTotal} itens (${stPct}%)</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="px-2.5 py-1 rounded-full bg-white/15 text-white text-[11px] md:text-xs font-bold">${formatBRL(stSubtotal)}</span>
+                      <span class="text-xs text-rose-100">${st.open ? '▾' : '▸'}</span>
+                    </div>
+                  </div>
+                  <div class="w-full h-1 bg-white/20 rounded-full overflow-hidden mt-2.5">
+                    <div class="h-full bg-[#F4C542] rounded-full transition-all" style="width:${stPct}%"></div>
+                  </div>
+                </button>
+
+                ${st.open ? `
+                  <div class="p-3.5 md:p-4 space-y-2.5 bg-[#FAF8F5]">
+                    <div class="rounded-2xl bg-[#F8EFF1] border border-[#EFE1E5] px-3.5 py-2.5 text-[11px] md:text-xs text-[#6D1A2B] leading-relaxed">
+                      <strong>💡 Dica:</strong> ${escapeHtml(tipText)}
+                    </div>
+
+                    ${st.items.map((it, iIdx) => {
+                      const imgs = Array.isArray(it.images) ? it.images : [];
+                      const hasNote = Boolean((it.note || '').trim());
+                      const noteOpen = Boolean(it.noteOpen);
+                      const links = Array.isArray(it.links) && it.links.length > 0
+                        ? it.links
+                        : (it.link ? [it.link] : ['']);
+                      const isPrem = hasAnyPremium();
+                      return `
+                        <div class="rounded-2xl border ${it.done ? 'border-[#6D1A2B]/40 bg-[#FDF9FA]' : 'border-[#E5D6DA] bg-white'} p-3 md:p-3.5 space-y-2">
+                          <div class="flex items-start justify-between gap-2">
+                            <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                              <input
+                                type="checkbox"
+                                ${it.done ? 'checked' : ''}
+                                onchange="toggleItem(${sIdx}, ${iIdx})"
+                                class="w-4 h-4 md:w-5 md:h-5 mt-0.5 accent-[#6D1A2B] shrink-0 rounded"
+                              />
+                              <div class="text-xs md:text-sm font-bold leading-snug ${it.done ? 'text-[#6D1A2B]' : 'text-[#2B1D20]'}">
+                                ${escapeHtml(it.name)}
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onclick="deleteChecklistItem(${sIdx}, ${iIdx})"
+                              aria-label="Remover item"
+                              title="Remover item"
+                              class="w-7 h-7 -mt-1 -mr-1 rounded-full bg-[#F8EFF1] hover:bg-red-50 text-[#6D1A2B] hover:text-red-700 flex items-center justify-center text-xs shrink-0 transition"
+                            >🗑</button>
+                          </div>
+
+                          <div class="grid grid-cols-2 gap-2.5">
+                            <div class="rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-2.5 py-2">
+                              <label class="block text-[9px] md:text-[10px] font-bold uppercase text-[#6E585E] mb-0.5">ESTIMADO (R$)</label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="${Number(it.cost || 0)}"
+                                oninput="updateItemCostLive(${sIdx}, ${iIdx}, 'cost', this.value)"
+                                onchange="updateItemCost(${sIdx}, ${iIdx}, 'cost', this.value)"
+                                class="w-full bg-transparent text-xs md:text-sm font-bold text-[#2B1D20] focus:outline-none"
+                              />
+                            </div>
+                            <div class="rounded-xl border border-[#E5D6DA] bg-white px-2.5 py-2">
+                              <label class="block text-[9px] md:text-[10px] font-bold uppercase text-[#6E585E] mb-0.5">REAL GASTO (R$)</label>
+                              <input
+                                type="number"
+                                min="0"
+                                step="0.01"
+                                value="${it.realCost ? Number(it.realCost) : ''}"
+                                placeholder="Opcional"
+                                oninput="updateItemCostLive(${sIdx}, ${iIdx}, 'realCost', this.value)"
+                                onchange="updateItemCost(${sIdx}, ${iIdx}, 'realCost', this.value)"
+                                class="w-full bg-transparent text-xs md:text-sm font-bold text-[#6D1A2B] placeholder-[#A7959A] focus:outline-none"
+                              />
+                            </div>
+                          </div>
+
+                          <!-- Ações lado a lado: Anotação recolhível + Adicionar imagem (Premium) -->
+                          <div class="grid grid-cols-2 gap-2.5 pt-0.5">
+                            <button
+                              type="button"
+                              onclick="toggleItemNote(${sIdx}, ${iIdx})"
+                              class="py-2 px-3 rounded-xl border ${noteOpen || hasNote ? 'border-[#6D1A2B]/40 bg-[#F8EFF1] text-[#6D1A2B]' : 'border-[#E5D6DA] bg-[#FAF8F5] text-[#6E585E]'} text-[11px] md:text-xs font-bold flex items-center justify-between gap-1 transition"
+                            >
+                              <span class="inline-flex items-center gap-1.5 truncate">
+                                <span>Anotação</span>
+                                ${hasNote ? '<span class="w-1.5 h-1.5 rounded-full bg-[#6D1A2B] shrink-0" title="Possui anotação"></span>' : ''}
+                              </span>
+                              <span class="text-[10px] shrink-0">${noteOpen ? '▴' : '▾'}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onclick="handleItemPhotoClick(${sIdx}, ${iIdx})"
+                              class="py-2 px-3 rounded-xl border border-[#E5D6DA] bg-[#F8EFF1] hover:bg-[#EFE1E5] text-[#6D1A2B] text-[11px] md:text-xs font-bold inline-flex items-center justify-center gap-1.5 transition"
+                            >
+                              <span class="truncate">+ Adicionar imagem</span>
+                              ${diamondIconSvg('w-3 h-3')}
+                            </button>
+                          </div>
+
+                          ${noteOpen ? `
+                            <div class="pt-0.5 space-y-2">
+                              <textarea
+                                rows="3"
+                                oninput="updateItemNote(${sIdx}, ${iIdx}, this.value)"
+                                placeholder="Medidas, lojas, orçamentos ou lembretes deste item..."
+                                class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] text-[#2B1D20] px-3 py-2 text-xs md:text-sm leading-relaxed focus:outline-none focus:border-[#6D1A2B]"
+                              >${escapeHtml(it.note || '')}</textarea>
+                              <div class="space-y-1.5">
+                                ${links.map((lnk, lIdx) => {
+                                  const lockedExtra = lIdx > 0 && !isPrem;
+                                  return `
+                                    <div class="space-y-1">
+                                      <div class="flex items-center gap-1.5">
+                                        <input
+                                          type="url"
+                                          value="${escapeHtml(lnk || '')}"
+                                          ${lockedExtra ? 'disabled' : ''}
+                                          onchange="updateItemLinkAt(${sIdx}, ${iIdx}, ${lIdx}, this.value)"
+                                          oninput="updateItemLinkLiveAt(${sIdx}, ${iIdx}, ${lIdx}, this.value)"
+                                          placeholder="${lIdx === 0 ? 'Link de referência ou loja (gratuito)' : 'Link adicional (Premium)'}"
+                                          class="flex-1 min-w-0 rounded-xl border border-[#E5D6DA] ${lockedExtra ? 'bg-[#F3ECEE] opacity-75' : 'bg-white'} text-[#2B1D20] px-3 py-2 text-xs focus:outline-none focus:border-[#6D1A2B]"
+                                        />
+                                        ${links.length > 1 && !lockedExtra ? `
+                                          <button
+                                            type="button"
+                                            onclick="removeItemLinkAt(${sIdx}, ${iIdx}, ${lIdx})"
+                                            aria-label="Remover link"
+                                            class="w-8 h-8 rounded-xl bg-[#F8EFF1] text-[#6D1A2B] text-xs font-bold shrink-0"
+                                          >✕</button>
+                                        ` : ''}
+                                      </div>
+                                      ${(lnk || '').trim() && !lockedExtra ? `
+                                        <a
+                                          href="${escapeHtml(normalizeUrl(lnk))}"
+                                          target="_blank"
+                                          rel="noopener noreferrer"
+                                          class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F8EFF1] border border-[#6D1A2B]/30 text-[#6D1A2B] text-[11px] font-bold hover:bg-[#EFE1E5] transition"
+                                        >Abrir link ↗</a>
+                                      ` : ''}
+                                    </div>
+                                  `;
+                                }).join('')}
+                                <button
+                                  type="button"
+                                  onclick="handleAddItemLinkClick(${sIdx}, ${iIdx})"
+                                  class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-dashed border-[#6D1A2B]/40 bg-[#F8EFF1] hover:bg-[#EFE1E5] text-[#6D1A2B] text-[11px] font-bold transition"
+                                >
+                                  <span>+ Adicionar outro link</span>
+                                  ${diamondIconSvg('w-3 h-3')}
+                                </button>
+                              </div>
+                            </div>
+                          ` : ''}
+
+                          ${imgs.length > 0 ? `
+                            <div class="flex gap-2 flex-wrap pt-0.5">
+                              ${imgs.map((src, imgIdx) => `
+                                <div class="relative w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border border-[#E5D6DA]">
+                                  <img src="${src}" alt="Foto do item" class="w-full h-full object-cover" />
+                                  <button type="button" onclick="removeItemImage(${sIdx}, ${iIdx}, ${imgIdx})" class="absolute top-0 right-0 bg-black/65 text-white text-[9px] w-4 h-4 flex items-center justify-center">✕</button>
+                                </div>
+                              `).join('')}
+                            </div>
+                          ` : ''}
+                        </div>
+                      `;
+                    }).join('')}
+
+                    <div class="grid grid-cols-2 gap-2.5 pt-1">
+                      <button type="button" onclick="openAddItemModal(${sIdx})" class="py-2.5 rounded-xl border border-dashed border-[#6D1A2B]/40 bg-white text-[11px] md:text-xs font-bold text-[#6D1A2B] hover:bg-[#F8EFF1] transition">
+                        + Adicionar item
+                      </button>
+                      <button type="button" onclick="handleItemPhotoClick(${sIdx}, 0)" class="py-2.5 rounded-xl border border-[#E5D6DA] bg-[#F8EFF1] text-[11px] md:text-xs font-bold text-[#6D1A2B] inline-flex items-center justify-center gap-1.5 hover:bg-[#EFE1E5] transition">
+                        <span>+ Foto Antes/Depois</span>
+                        ${diamondIconSvg('w-3 h-3')}
+                      </button>
+                    </div>
+                  </div>
+                ` : ''}
+              </div>
+            `;
+          }).join('')}
+
+          <div class="space-y-2.5 pt-1">
+            <button type="button" onclick="handleConnectProClick()" class="w-full py-3 rounded-2xl bg-[#F8EFF1] border border-[#6D1A2B]/30 text-xs md:text-sm font-bold text-[#6D1A2B] flex items-center justify-center gap-1.5">
+              <span>${connectedPro ? `Conectado a ${escapeHtml(connectedPro.name)}` : 'Conectar informações ao profissional'}</span>
+              ${diamondIconSvg('w-3 h-3')}
+            </button>
+            <button type="button" onclick="handleExportWhatsAppClick()" class="w-full py-3.5 rounded-2xl bg-[#6D1A2B] text-white text-xs md:text-sm font-bold flex items-center justify-center gap-1.5 shadow-sm">
+              <span>Ver Resumo / Exportar</span>
+              ${diamondIconSvg('w-3.5 h-3.5')}
+            </button>
+          </div>
+        </div>
+      `;
+
+      updateFixedCostBar();
+    }
+
+    // =========================================================================
+    // TELA 5: PROFISSIONAIS CADASTRADOS ('professionals' — 2 colunas no tablet)
+    // =========================================================================
+    function renderProfessionals(container) {
+      const categories = ['Todas', 'Arquiteto', 'Engenheiro', 'Designer de Interiores', 'Empreiteiro'];
+      const cities = ['Todas', ...Array.from(new Set(PROFESSIONALS.map(p => p.city)))];
+      const q = (state.proSearch || '').trim().toLowerCase();
+      const tab = state.proTab === 'favorites' ? 'favorites' : 'all';
+      const selectedCat = state.proCategoryFilter || 'Todas';
+      const selectedCity = state.proCityFilter || 'Todas';
+
+      const list = PROFESSIONALS
+        .filter(p => tab === 'all' || state.favoritePros.includes(p.id))
+        .filter(p => selectedCat === 'Todas' || p.role === selectedCat || (selectedCat === 'Arquiteto' && p.role === 'Arquiteta'))
+        .filter(p => selectedCity === 'Todas' || p.city === selectedCity)
+        .filter(p => {
+          if (!q) return true;
+          return (
+            p.name.toLowerCase().includes(q) ||
+            p.role.toLowerCase().includes(q) ||
+            p.city.toLowerCase().includes(q) ||
+            p.keywords.some(k => k.toLowerCase().includes(q))
+          );
+        })
+        .sort((a, b) => (b.isPremium ? 1 : 0) - (a.isPremium ? 1 : 0));
+
+      container.innerHTML = `
+        <div class="space-y-3.5">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-[#6D1A2B]">Profissionais cadastrados</h2>
+          </div>
+
+          <input
+            type="text"
+            value="${escapeHtml(state.proSearch)}"
+            oninput="setProSearch(this.value)"
+            placeholder="Buscar por nome, cidade ou especialidade..."
+            class="w-full rounded-2xl border border-[#E5D6DA] bg-white px-3.5 py-2.5 text-xs md:text-sm"
+          />
+
+          <div class="flex gap-2 overflow-x-auto pb-1">
+            <button
+              type="button"
+              onclick="setProTab('all'); setProCategoryFilter('Todas'); setProCityFilter('Todas');"
+              class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border ${
+                tab === 'all' && selectedCat === 'Todas' && selectedCity === 'Todas'
+                  ? 'bg-[#6D1A2B] text-white border-[#6D1A2B]'
+                  : 'bg-white text-[#2B1D20] border-[#E5D6DA]'
+              }"
+            >Todos</button>
+            <button
+              type="button"
+              onclick="setProTab('favorites'); setProCategoryFilter('Todas');"
+              class="px-3.5 py-1.5 rounded-full text-xs font-semibold shrink-0 border ${
+                tab === 'favorites'
+                  ? 'bg-[#6D1A2B] text-white border-[#6D1A2B]'
+                  : 'bg-white text-[#2B1D20] border-[#E5D6DA]'
+              }"
+            >♥ Favoritos (${state.favoritePros.length})</button>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <select onchange="setProCityFilter(this.value)" aria-label="Filtrar por Cidade/Estado" class="w-full rounded-xl border border-[#E5D6DA] bg-white px-3 py-2 text-xs font-semibold text-[#2B1D20]">
+              ${cities.map(c => `<option value="${escapeHtml(c)}" ${selectedCity === c ? 'selected' : ''}>${c === 'Todas' ? 'Cidade/Estado: Todas' : escapeHtml(c)}</option>`).join('')}
+            </select>
+            <select onchange="setProCategoryFilter(this.value)" aria-label="Filtrar por Categoria" class="w-full rounded-xl border border-[#E5D6DA] bg-white px-3 py-2 text-xs font-semibold text-[#2B1D20]">
+              ${categories.map(cat => `<option value="${escapeHtml(cat)}" ${selectedCat === cat ? 'selected' : ''}>${cat === 'Todas' ? 'Categoria: Todas' : escapeHtml(cat)}</option>`).join('')}
+            </select>
+          </div>
+
+          ${list.length === 0 ? `
+            <div class="bg-white rounded-3xl p-6 border border-[#E5D6DA] text-center space-y-2">
+              <p class="text-sm font-bold text-[#6D1A2B]">${tab === 'favorites' ? 'Nenhum favorito salvo ainda' : 'Nenhum profissional encontrado'}</p>
+              <p class="text-xs text-[#6E585E]">
+                ${tab === 'favorites'
+                  ? 'Toque no ícone de coração ♥ em um profissional na aba Todos para salvá-lo aqui.'
+                  : 'Tente alterar a busca ou o filtro de categoria/cidade.'}
+              </p>
+              ${tab === 'favorites' ? `
+                <button type="button" onclick="setProTab('all')" class="mt-1 px-4 py-2 rounded-xl bg-[#6D1A2B] text-white text-xs font-bold">
+                  Ver todos os profissionais
+                </button>
+              ` : ''}
+            </div>
+          ` : `
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${list.map(p => {
+                const isFav = state.favoritePros.includes(p.id);
+                const waUrl = buildProfessionalWhatsAppUrl(p.name, p.phone);
+                const hasCauCrea = Boolean(p.doc && /CAU|CREA/i.test(p.doc));
+                return `
+                  <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] flex flex-col justify-between space-y-2.5 shadow-sm">
+                    <div class="space-y-2.5">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="flex items-center gap-1.5 flex-wrap">
+                            <span class="text-sm md:text-base font-bold text-[#2B1D20]">${escapeHtml(p.name)}</span>
+                            ${p.isPremium ? `<span class="text-[10px] font-bold bg-[#6D1A2B] text-white px-2 py-0.5 rounded-full">✓ Verificado</span>` : ''}
+                          </div>
+                          <div class="text-xs text-[#6E585E] mt-0.5">${escapeHtml(p.role)} · ${escapeHtml(p.city)}</div>
+                          <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                            <span class="text-[10px] font-semibold text-[#6D1A2B]">${escapeHtml(p.doc)}</span>
+                            ${hasCauCrea ? `<span class="text-[9px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded-full">✓ Registro verificado (CAU/CREA)</span>` : ''}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onclick="toggleFavoritePro('${p.id}')"
+                          aria-label="${isFav ? 'Remover dos favoritos' : 'Salvar nos favoritos'}"
+                          class="w-9 h-9 rounded-full flex items-center justify-center border shrink-0 transition ${
+                            isFav ? 'bg-[#F8EFF1] border-[#6D1A2B]/30 text-[#6D1A2B]' : 'bg-[#FAF8F5] border-[#E5D6DA] text-[#6E585E]'
+                          }"
+                        >
+                          ${isFav ? '♥' : '♡'}
+                        </button>
+                      </div>
+
+                      <p class="text-xs text-[#2B1D20]/85 leading-relaxed">${escapeHtml(p.bio)}</p>
+
+                      <div class="flex flex-wrap gap-1.5">
+                        ${p.keywords.slice(0, p.isPremium ? 6 : 4).map(k =>
+                          `<span class="text-[10px] font-medium bg-[#FAF8F5] border border-[#E5D6DA] text-[#6E585E] px-2 py-0.5 rounded-full">${escapeHtml(k)}</span>`
+                        ).join('')}
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between pt-2.5 border-t border-[#F8EFF1] gap-2">
+                      <button type="button" onclick="openProfessionalModal('${p.id}')" class="text-xs font-bold text-[#6E585E] hover:text-[#6D1A2B]">Ver perfil</button>
+                      <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-white bg-[#6D1A2B] px-3.5 py-1.5 rounded-xl">
+                        Contato →
+                      </a>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 6: PERFIL ('profile')
+    // =========================================================================
+    function renderProfile(container) {
+      const u = state.user;
+      const isProApproved = u.proStatus === 'approved';
+      const isProMode = isProApproved && u.activeMode === 'pro';
+      const hasCurrentPremium = isProMode ? u.isPremiumPro : u.isPremiumPF;
+      const displayName = isProMode ? (u.proName || u.name || 'Profissional') : (u.name || 'Visitante');
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-12 h-12 rounded-2xl bg-[#6D1A2B] text-white flex items-center justify-center shrink-0">
+                ${isProMode ? hardHatIconSvg('w-6 h-6') : userIconSvg('w-6 h-6')}
+              </div>
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm md:text-base font-bold text-[#2B1D20] truncate">${escapeHtml(displayName)}</span>
+                </div>
+                <div class="mt-0.5 flex items-center gap-1.5 flex-wrap">
+                  ${isProMode
+                    ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8EFF1] text-[#6D1A2B]">Profissional</span>` +
+                      (u.isPremiumPro
+                        ? `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#6D1A2B] text-white">✓ Verificado</span>`
+                        : '')
+                    : `<span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F8EFF1] text-[#6D1A2B]">Pessoa física</span>`
+                  }
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <button type="button" onclick="toggleLoginForm()" class="px-3.5 py-2 rounded-2xl bg-[#6D1A2B] text-white text-xs font-bold">
+                Entrar
+              </button>
+              ${isProApproved ? `
+                <button type="button" onclick="toggleProfileMode()" class="px-2.5 py-1 rounded-xl bg-[#EFE1E5] text-[#6D1A2B] text-[10px] font-bold">
+                  ⇄ Trocar de conta
+                </button>
+              ` : ''}
+            </div>
+          </div>
+
+          ${state.loginFormOpen ? `
+            <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2.5">
+              <p class="text-xs font-bold text-[#6D1A2B]">Entrar na sua conta</p>
+              <input id="login-email" type="email" value="${escapeHtml(u.email)}" placeholder="E-mail" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2 text-xs md:text-sm" />
+              <input id="login-pass" type="password" placeholder="Senha" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2 text-xs md:text-sm" />
+              <button type="button" onclick="loginExistingUser()" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs md:text-sm">Entrar</button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+            <button type="button" onclick="navigate('personalRegister')" class="bordeaux-card w-full text-left text-white rounded-3xl p-4 md:p-5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold tracking-wide">CONTA E SINCRONIZAÇÃO</span>
+                  ${hasCurrentPremium ? `
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#F4C542] to-[#D4AF37] text-[#3E0D19] shadow-sm shrink-0">${diamondIconSvg('w-2.5 h-2.5')} Premium</span>
+                  ` : ''}
+                </div>
+                <div class="text-xs text-rose-100/90 mt-0.5 truncate">
+                  ${u.loggedIn && u.email ? escapeHtml(u.email) : 'Crie uma conta para salvar as informações'}
+                </div>
+              </div>
+              <span class="text-xl text-rose-100 shrink-0">›</span>
+            </button>
+
+            <button type="button" onclick="navigate('proRegister')" class="bordeaux-card w-full text-left text-white rounded-3xl p-4 md:p-5 flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-sm font-bold tracking-wide">
+                    ${isProApproved ? 'CONTA PROFISSIONAL' : 'CADASTRE-SE COMO PROFISSIONAL'}
+                  </span>
+                  ${u.proStatus === 'pending' ? `
+                    <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 shrink-0">Em análise</span>
+                  ` : ''}
+                  ${isProApproved && u.isPremiumPro ? `
+                    <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#F4C542] to-[#D4AF37] text-[#3E0D19] shadow-sm shrink-0">${diamondIconSvg('w-2.5 h-2.5')} Premium</span>
+                  ` : ''}
+                </div>
+                <div class="text-xs text-rose-100/90 mt-0.5 leading-snug">
+                  ${isProApproved
+                    ? 'Gerencie sua conta'
+                    : (u.proStatus === 'pending'
+                      ? 'Cadastro em análise · Toque para revisar ou simular aprovação'
+                      : 'Arquitetos, engenheiros, designers de interiores, empreiteiros, mestres de obra e prestadores de serviço da construção')}
+                </div>
+              </div>
+              <span class="text-xl text-rose-100 shrink-0">›</span>
+            </button>
+          </div>
+
+          <button type="button" onclick="openPremiumPage()" class="w-full text-left rounded-3xl p-4 md:p-5 border-2 border-[#6D1A2B] bg-[#F8EFF1] flex items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-1.5 text-sm font-bold text-[#6D1A2B]">
+                <span>PREMIUM</span>
+                ${diamondIconSvg('w-3.5 h-3.5')}
+              </div>
+              <div class="text-xs text-[#2B1D20]/80 mt-0.5">
+                ${hasCurrentPremium ? 'Sua assinatura está ativa · Gerenciar plano' : 'Desbloqueie fotos, conexão com profissionais e WhatsApp.'}
+              </div>
+            </div>
+            <span class="text-xl text-[#6D1A2B] font-bold">›</span>
+          </button>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] divide-y divide-[#F8EFF1] text-xs md:text-sm">
+            <button type="button" onclick="openRateModal()" class="w-full py-3 text-left font-semibold text-[#2B1D20] flex items-center justify-between">
+              <span>Avalie o Obraí</span>
+              <span class="text-[#6D1A2B]">›</span>
+            </button>
+            <button type="button" onclick="openFeedbackModal()" class="w-full py-3 text-left font-semibold text-[#2B1D20] flex items-center justify-between">
+              <span>Dê sua opinião</span>
+              <span class="text-[#6D1A2B]">›</span>
+            </button>
+            <button type="button" onclick="openPrivacyModal()" class="w-full py-3 text-left font-semibold text-[#2B1D20] flex items-center justify-between">
+              <span>Política de privacidade</span>
+              <span class="text-[#6D1A2B]">›</span>
+            </button>
+            <div class="py-1">
+              <button type="button" onclick="toggleDataSection()" class="w-full py-2.5 text-left font-semibold text-[#6D1A2B] flex items-center justify-between">
+                <span>Meus dados</span>
+                <span class="text-xs">${state.dataSectionOpen ? '▴' : '▾'}</span>
+              </button>
+              ${state.dataSectionOpen ? `
+                <div class="pb-2.5 pl-2 space-y-1.5">
+                  <button type="button" onclick="exportBackupJson()" class="w-full py-2 px-3 rounded-xl bg-[#FAF8F5] border border-[#E5D6DA] text-left font-semibold text-[#6D1A2B] flex items-center justify-between">
+                    <span>Exportar backup (JSON)</span>
+                    <span>↓</span>
+                  </button>
+                  <button type="button" onclick="triggerImportBackupJson()" class="w-full py-2 px-3 rounded-xl bg-[#FAF8F5] border border-[#E5D6DA] text-left font-semibold text-[#6D1A2B] flex items-center justify-between">
+                    <span>Importar backup (JSON)</span>
+                    <span>↑</span>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+            <input id="import-backup-input" type="file" accept=".json,application/json" onchange="handleImportBackupJson(event)" class="hidden" />
+            <button type="button" onclick="confirmDeleteAccount()" class="w-full py-3 text-left font-semibold text-red-700 flex items-center justify-between">
+              <span>Excluir conta</span>
+              <span class="text-red-700">›</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 7A: CADASTRO CONTA PESSOAL ('personalRegister')
+    // =========================================================================
+    function renderPersonalRegister(container) {
+      const u = state.user;
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div>
+            <h2 class="text-xl md:text-2xl font-bold text-[#6D1A2B]">Conta e Sincronização</h2>
+            <p class="text-xs md:text-sm text-[#6E585E] mt-1 leading-relaxed">
+              Crie ou acesse sua conta pessoal para salvar seus ambientes, custos e favoritos.
+            </p>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-3">
+            <input id="signup-name" type="text" value="${escapeHtml(u.name === 'Visitante' ? '' : u.name)}" placeholder="Nome completo" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+            <input id="signup-email" type="email" value="${escapeHtml(u.email)}" placeholder="E-mail" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+            <input id="signup-phone" type="tel" value="${escapeHtml(u.phone)}" placeholder="Telefone / WhatsApp" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+            <input id="signup-city" type="text" value="${escapeHtml(u.city)}" placeholder="Cidade - UF" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+            <button type="button" onclick="createPFAccount()" class="w-full bg-[#6D1A2B] text-white font-bold py-3 rounded-2xl text-xs md:text-sm">
+              Salvar conta pessoal
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 7B: CADASTRO / GESTÃO PROFISSIONAL ('proRegister')
+    // =========================================================================
+    function renderProRegister(container) {
+      const u = state.user;
+      const isProApproved = u.proStatus === 'approved';
+      const isProPending = u.proStatus === 'pending';
+      const imgs = Array.isArray(u.proImages) ? u.proImages : [];
+      const hasProPremium = Boolean(u.isPremiumPro);
+      const bioMaxLen = hasProPremium ? PREMIUM_BIO_MAX_LENGTH : FREE_BIO_MAX_LENGTH;
+      const bioCurrentLen = (u.proBio || '').length;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="bg-[#F8EFF1] border border-[#6D1A2B]/20 rounded-3xl p-4 md:p-5 space-y-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h2 class="text-lg md:text-xl font-bold text-[#6D1A2B]">
+                ${isProApproved ? 'Conta Profissional' : 'Cadastro Profissional'}
+              </h2>
+              ${isProPending ? `
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300">Em análise</span>
+              ` : (isProApproved ? `
+                <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-300">Aprovado</span>
+              ` : '')}
+            </div>
+            <p class="text-xs md:text-sm text-[#2B1D20]/85 leading-relaxed">
+              Este cadastro é voltado para arquitetos, engenheiros, designers de interiores, empreiteiros, mestres de obra e prestadores de serviço que desejam aparecer no diretório do Obraí? e receber contatos diretos de clientes.
+            </p>
+            ${isProPending ? `
+              <div class="pt-1 flex items-center justify-between gap-2 flex-wrap border-t border-[#6D1A2B]/15">
+                <span class="text-[11px] text-amber-950 font-medium">Perfil aguardando moderação inicial.</span>
+                <button type="button" onclick="approveProDemo()" class="px-3 py-1.5 rounded-xl bg-[#6D1A2B] text-white text-[11px] font-bold">
+                  Aprovar (demo)
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-3">
+            <div>
+              <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20] mb-1">Nome exibido para os usuários</label>
+              <input id="reg-name" type="text" value="${escapeHtml(u.proName || (u.name !== 'Visitante' ? u.name : ''))}" placeholder="Nome profissional ou escritório" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20] mb-1">Especialidade</label>
+                <input id="reg-role" type="text" value="${escapeHtml(u.proRole)}" placeholder="Ex: Arquiteta" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20] mb-1">Registro (CAU/CREA)</label>
+                <input id="reg-doc" type="text" value="${escapeHtml(u.proDoc)}" placeholder="CAU / CREA / CNPJ" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20]">Frase exibida para os usuários</label>
+                <span id="reg-bio-counter" class="text-[10px] md:text-xs font-bold ${bioCurrentLen >= bioMaxLen ? 'text-red-600' : 'text-[#6E585E]'}">
+                  ${bioCurrentLen}/${bioMaxLen}
+                </span>
+              </div>
+              <textarea
+                id="reg-bio"
+                rows="3"
+                maxlength="${bioMaxLen}"
+                oninput="handleProBioInput(this.value)"
+                placeholder="Breve descrição dos seus serviços (sem links)..."
+                class="w-full rounded-xl border ${state.proBioError ? 'border-red-500' : 'border-[#E5D6DA]'} bg-[#FAF8F5] px-3 py-2 text-xs md:text-sm"
+              >${escapeHtml((u.proBio || '').slice(0, bioMaxLen))}</textarea>
+              ${state.proBioError ? `
+                <p id="reg-bio-error" class="text-[11px] font-semibold text-red-600 mt-1">${escapeHtml(state.proBioError)}</p>
+              ` : `
+                <p id="reg-bio-error" class="text-[10px] md:text-[11px] text-[#6E585E] mt-1">
+                  ${hasProPremium
+                    ? `Limite Premium ativo: até ${PREMIUM_BIO_MAX_LENGTH} caracteres. Filtro automático ativo.`
+                    : `No gratuito: até ${FREE_BIO_MAX_LENGTH} caracteres (no Premium: ${PREMIUM_BIO_MAX_LENGTH}, o dobro). Filtro automático ativo.`}
+                </p>
+              `}
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20] mb-1">Contato (WhatsApp)</label>
+                <input id="reg-phone" type="tel" value="${escapeHtml(u.proPhone || u.phone)}" placeholder="(49) 99999-9999" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] md:text-xs font-bold text-[#2B1D20] mb-1">Cidade de atuação</label>
+                <input id="reg-city" type="text" value="${escapeHtml(u.proCity)}" placeholder="Cidade - UF" class="w-full rounded-xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm" />
+              </div>
+            </div>
+
+            <div class="pt-1">
+              <div class="flex items-center justify-between mb-1">
+                <label class="text-[11px] md:text-xs font-bold text-[#2B1D20] flex items-center gap-1.5">
+                  <span>Link da rede social</span>
+                  ${diamondIconSvg('w-3 h-3')}
+                </label>
+                ${!hasProPremium ? `<button type="button" onclick="openPremiumPage('pro')" class="text-[10px] md:text-xs font-bold text-[#6D1A2B] underline">Liberar no Premium</button>` : ''}
+              </div>
+              <input
+                id="reg-social"
+                type="url"
+                value="${escapeHtml(u.proSocialLink || '')}"
+                placeholder="https://instagram.com/seuperfil"
+                ${hasProPremium ? '' : 'disabled'}
+                class="w-full rounded-xl border border-[#E5D6DA] ${hasProPremium ? 'bg-[#FAF8F5]' : 'bg-[#F3ECEE] opacity-75'} px-3 py-2.5 text-xs md:text-sm"
+              />
+            </div>
+
+            <label class="flex items-start gap-2.5 pt-1 text-[11px] md:text-xs text-[#2B1D20] leading-relaxed cursor-pointer">
+              <input id="reg-terms" type="checkbox" ${u.proTermsAccepted ? 'checked' : ''} onchange="setProTermsAccepted(this.checked)" class="w-4 h-4 mt-0.5 accent-[#6D1A2B] shrink-0" />
+              <span>
+                Li e aceito os
+                <button type="button" onclick="openProTermsModal()" class="font-bold text-[#6D1A2B] underline">Termos de Uso da conta</button>,
+                ciente das regras de conteúdo e moderação.
+              </span>
+            </label>
+
+            <button type="button" onclick="submitProRegistration()" class="w-full bg-[#6D1A2B] text-white font-bold py-3 rounded-2xl text-xs md:text-sm">
+              ${isProApproved ? 'Salvar alterações' : (isProPending ? 'Atualizar envio em análise' : 'Enviar cadastro para análise')}
+            </button>
+
+            <button
+              type="button"
+              onclick="handlePreviewProProfile()"
+              class="w-full py-3 rounded-2xl border border-[#6D1A2B]/35 bg-[#F8EFF1] hover:bg-[#EFE1E5] text-[#6D1A2B] font-bold text-xs md:text-sm inline-flex items-center justify-center gap-1.5 transition"
+            >
+              <span>Pré-visualizar perfil</span>
+              ${diamondIconSvg('w-3 h-3')}
+            </button>
+          </div>
+
+          <!-- Portfólio de fotos (até 10 no Premium) com selo Em revisão -->
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs md:text-sm font-bold text-[#2B1D20] flex items-center gap-1.5">
+                <span>Fotos do portfólio (${imgs.length}/${MAX_PORTFOLIO_IMAGES})</span>
+                ${diamondIconSvg('w-3 h-3')}
+              </div>
+              <button
+                type="button"
+                onclick="openAddProPhotoModal()"
+                class="px-3 py-1.5 rounded-xl bg-[#F8EFF1] hover:bg-[#EFE1E5] text-[#6D1A2B] text-[11px] md:text-xs font-bold inline-flex items-center gap-1 transition"
+              >
+                <span>+ Adicionar foto</span>
+                ${!hasProPremium ? diamondIconSvg('w-3 h-3') : ''}
+              </button>
+            </div>
+
+            ${!hasProPremium ? `
+              <p class="text-[11px] md:text-xs text-[#6E585E] leading-relaxed">
+                O portfólio com até <strong>${MAX_PORTFOLIO_IMAGES} fotos</strong> é exclusivo do plano <strong>Premium</strong>.
+              </p>
+            ` : (imgs.length === 0 ? `
+              <p class="text-[11px] md:text-xs text-[#6E585E] text-center py-4 bg-[#FAF8F5] rounded-2xl border border-dashed border-[#E5D6DA]">
+                Nenhuma foto adicionada ainda. Adicione fotos dos seus projetos para exibir aos clientes.
+              </p>
+            ` : `
+              <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
+                ${imgs.map((img, idx) => `
+                  <div class="relative rounded-2xl overflow-hidden border border-[#E5D6DA] bg-[#FAF8F5]">
+                    <img src="${img.url}" alt="Portfólio" class="w-full h-24 md:h-28 object-cover protected-media" />
+                    <button
+                      type="button"
+                      onclick="removeProPortfolioImage(${idx})"
+                      aria-label="Remover foto"
+                      class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/65 text-white text-[10px] font-bold flex items-center justify-center"
+                    >✕</button>
+                    <button
+                      type="button"
+                      onclick="toggleProImageReviewDemo(${idx})"
+                      title="Alternar status de revisão (demo)"
+                      class="absolute bottom-1.5 left-1.5 px-2 py-0.5 rounded-full text-[9px] font-bold ${
+                        img.status === 'approved'
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-amber-100 text-amber-950 border border-amber-300'
+                      }"
+                    >
+                      ${img.status === 'approved' ? 'Aprovada' : 'Em revisão'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+              <p class="text-[10px] md:text-[11px] text-[#6E585E]">
+                Novas fotos entram como <strong>Em revisão</strong>. Toque no selo para simular aprovação.
+              </p>
+            `)}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // TELA 8: PLANO PREMIUM ('premium')
+    // =========================================================================
+    function renderPremium(container) {
+      const u = state.user;
+      const mode = state.premiumModeOverride || (u.proStatus === 'approved' && u.activeMode === 'pro' ? 'pro' : 'pf');
+      const isPro = mode === 'pro';
+      const isActive = isPro ? Boolean(u.isPremiumPro) : Boolean(u.isPremiumPF);
+      const selectedPlan = state.selectedPremiumPlan === 'monthly' ? 'monthly' : 'annual';
+      const isAnnual = selectedPlan === 'annual';
+
+      const appliedCoupon = state.appliedCoupon && VALID_COUPONS[state.appliedCoupon] ? state.appliedCoupon : null;
+      const discountPct = appliedCoupon ? VALID_COUPONS[appliedCoupon] : 0;
+
+      const annualFinal = PREMIUM_BASE_PRICES.annual * (1 - discountPct / 100);
+      const monthlyFinal = PREMIUM_BASE_PRICES.monthly * (1 - discountPct / 100);
+      const annualFinalText = formatBRL(annualFinal);
+      const monthlyFinalText = formatBRL(monthlyFinal);
+
+      const features = isPro
+        ? [
+            'Selo Verificado e destaque no topo do diretório',
+            `Portfólio com até ${MAX_PORTFOLIO_IMAGES} fotos protegidas`,
+            `Frase exibida em dobro (até ${PREMIUM_BIO_MAX_LENGTH} caracteres)`,
+            'Link direto para rede social (Instagram, LinkedIn ou site)',
+            'Pré-visualização do perfil exatamente como o cliente vê'
+          ]
+        : [
+            'Ambientes e checklists ilimitados',
+            'Favoritos ilimitados no diretório de profissionais',
+            'Anexar fotos dentro de cada item do checklist',
+            'Adicionar múltiplos links por item na Anotação',
+            'Conectar informações do ambiente ao profissional',
+            'Exportar resumo completo para WhatsApp e PDF'
+          ];
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="bordeaux-card text-white rounded-3xl p-5 md:p-6 space-y-2">
+            <div class="inline-flex items-center gap-1.5 text-[10px] font-bold px-2.5 py-1 rounded-full bg-gradient-to-r from-[#F4C542] to-[#D4AF37] text-[#3E0D19]">
+              ${diamondIconSvg('w-3 h-3')}
+              <span>OBRAÍ? PREMIUM</span>
+            </div>
+            <h2 class="text-xl md:text-2xl font-bold leading-snug">
+              ${isPro ? 'Destaque seu perfil e conquiste mais clientes' : 'Planeje sem limites e com mais controle'}
+            </h2>
+            <p class="text-xs md:text-sm text-rose-100/90 leading-relaxed">
+              ${isPro
+                ? 'Recursos exclusivos para arquitetos, engenheiros, designers e prestadores.'
+                : 'Desbloqueie todas as ferramentas avançadas para acompanhar sua reforma.'}
+            </p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 bg-[#EFE1E5] p-1 rounded-2xl">
+            <button
+              type="button"
+              onclick="openPremiumPage('pf')"
+              class="py-2 rounded-xl text-xs md:text-sm font-bold transition ${!isPro ? 'bg-white text-[#6D1A2B] shadow-sm' : 'text-[#6E585E]'}"
+            >Pessoa física</button>
+            <button
+              type="button"
+              onclick="openPremiumPage('pro')"
+              class="py-2 rounded-xl text-xs md:text-sm font-bold transition ${isPro ? 'bg-white text-[#6D1A2B] shadow-sm' : 'text-[#6E585E]'}"
+            >Profissional</button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] space-y-2.5">
+            <div class="text-xs md:text-sm font-bold text-[#6D1A2B]">O que está incluído:</div>
+            <ul class="space-y-2 text-xs md:text-sm text-[#2B1D20]">
+              ${features.map(f => `
+                <li class="flex items-start gap-2">
+                  <span class="text-[#6D1A2B] font-bold shrink-0">✓</span>
+                  <span class="leading-snug">${escapeHtml(f)}</span>
+                </li>
+              `).join('')}
+            </ul>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <button
+              type="button"
+              onclick="selectPremiumPlan('annual')"
+              class="text-left rounded-3xl p-4 border-2 transition ${
+                isAnnual ? 'border-[#6D1A2B] bg-[#F8EFF1]' : 'border-[#E5D6DA] bg-white'
+              }"
+            >
+              <div class="text-[10px] font-bold uppercase text-[#6D1A2B]">Anual</div>
+              <div class="text-base md:text-lg font-bold text-[#2B1D20] mt-0.5">${annualFinalText}</div>
+              <div class="text-[10px] md:text-xs text-[#6E585E]">7 dias grátis · ${formatBRL(annualFinal / 12)}/mês</div>
+            </button>
+
+            <button
+              type="button"
+              onclick="selectPremiumPlan('monthly')"
+              class="text-left rounded-3xl p-4 border-2 transition ${
+                !isAnnual ? 'border-[#6D1A2B] bg-[#F8EFF1]' : 'border-[#E5D6DA] bg-white'
+              }"
+            >
+              <div class="text-[10px] font-bold uppercase text-[#6D1A2B]">Mensal</div>
+              <div class="text-base md:text-lg font-bold text-[#2B1D20] mt-0.5">${monthlyFinalText}</div>
+              <div class="text-[10px] md:text-xs text-[#6E585E]">Cancele quando quiser</div>
+            </button>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 border border-[#E5D6DA] space-y-2">
+            <label for="premium-coupon-input" class="block text-xs md:text-sm font-bold text-[#2B1D20]">Cupom de desconto</label>
+            <div class="flex gap-2">
+              <input
+                id="premium-coupon-input"
+                type="text"
+                value="${escapeHtml(state.couponInput || '')}"
+                oninput="this.value = this.value.toUpperCase(); state.couponInput = this.value;"
+                onkeydown="if (event.key === 'Enter') applyPremiumCoupon();"
+                placeholder="OBRAI10, BEMVINDO20 ou OBRAI50"
+                class="flex-1 min-w-0 rounded-2xl border border-[#E5D6DA] bg-[#FAF8F5] px-3 py-2.5 text-xs md:text-sm font-semibold uppercase tracking-wide focus:outline-none focus:border-[#6D1A2B]"
+              />
+              <button type="button" onclick="applyPremiumCoupon()" class="px-4 py-2.5 rounded-2xl bg-[#EFE1E5] hover:bg-[#E5D6DA] text-[#6D1A2B] text-xs md:text-sm font-bold shrink-0 transition">
+                Aplicar
+              </button>
+            </div>
+            ${state.couponError ? `<p class="text-[11px] font-medium text-red-600 px-1">${escapeHtml(state.couponError)}</p>` : ''}
+            ${discountPct > 0 ? `
+              <div class="flex items-center justify-between gap-2 bg-emerald-50 border border-emerald-200 rounded-2xl px-3 py-2">
+                <span class="text-[11px] md:text-xs font-bold text-emerald-800">
+                  ✓ Cupom ${escapeHtml(appliedCoupon)} aplicado (${discountPct}% off)
+                </span>
+                <button type="button" onclick="removePremiumCoupon()" class="text-[11px] font-bold text-emerald-700 underline shrink-0">
+                  Remover
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="space-y-2 pt-1">
+            <button type="button" onclick="activatePremium('${mode}', '${selectedPlan}')" class="w-full bg-[#6D1A2B] hover:bg-[#521220] text-white font-bold py-3.5 rounded-2xl shadow-lg transition text-sm">
+              ${isAnnual ? 'Começar 7 dias grátis' : 'Assinar'}
+            </button>
+            <p class="text-[11px] text-center text-[#6E585E] leading-relaxed px-2">
+              ${isAnnual
+                ? `Após 7 dias, ${annualFinalText} por ano. Cancele quando quiser no Google Play.`
+                : `${monthlyFinalText} por mês. Pagamento seguro com Google Play.`}
+            </p>
+            ${isActive ? `<p class="text-center text-xs font-bold text-emerald-700 pt-1">✓ Sua assinatura Premium já está ativa!</p>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // HANDLERS
+    // =========================================================================
+    function setDraftState(code) { state.draft.stateCode = code; saveState(); render(); }
+    function setDraftEnv(env) { state.draft.environment = env; state.draft.isAddingCustomEnv = false; saveState(); render(); }
+    function toggleCustomEnvInput() {
+      state.draft.isAddingCustomEnv = !state.draft.isAddingCustomEnv;
+      if (state.draft.isAddingCustomEnv && !state.draft.customEnvironment) {
+        state.draft.customEnvironment = 'Sala';
+      }
+      saveState();
+      render();
+    }
+    function setDraftCustomEnv(val) { state.draft.customEnvironment = val; saveState(); }
+    function setDraftArchitect(val) { state.draft.hasArchitect = Boolean(val); saveState(); render(); }
+    function setDraftReformType(id) { state.draft.reformType = id; saveState(); render(); }
+    function setDraftBudgetCap(val) { state.draft.budgetCap = val; saveState(); }
+    function toggleAttention() { state.attentionExpanded = !state.attentionExpanded; render(); }
+    function toggleCub() { state.cubExpanded = !state.cubExpanded; render(); }
+
+    function normalizeUrl(raw) {
+      const s = String(raw || '').trim();
+      if (!s) return '';
+      if (/^https?:\/\//i.test(s)) return s;
+      return 'https://' + s;
+    }
+
+    function openFavoriteProfessionals() {
+      state.proTab = 'favorites';
+      state.proCategoryFilter = 'Todas';
+      state.proCityFilter = 'Todas';
+      saveState();
+      navigate('professionals');
+    }
+
+    function openEditBudgetCapModal(id) {
+      const p = state.projects.find(proj => proj.id === id);
+      if (!p) return;
+      openModal('Teto de gastos', `
+        <div class="space-y-3">
+          <p class="text-xs text-[#6E585E]">Defina ou altere o teto de gastos para <strong>${escapeHtml(p.name)}</strong>. Deixe em branco para remover o teto.</p>
+          <div class="flex items-center gap-2 rounded-xl border border-[#E5D6DA] bg-white px-3 py-2">
+            <span class="text-xs font-bold text-[#6E585E]">R$</span>
+            <input id="edit-budget-cap-input" type="number" min="0" step="0.01" value="${escapeHtml(p.budgetCap || '')}" placeholder="Ex: 15000" class="w-full text-sm font-bold text-[#2B1D20] focus:outline-none" />
+          </div>
+          <button type="button" onclick="saveEditedBudgetCap('${id}')" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs">Salvar teto</button>
+        </div>
+      `);
+    }
+
+    function saveEditedBudgetCap(id) {
+      const p = state.projects.find(proj => proj.id === id);
+      if (!p) return;
+      const raw = (document.getElementById('edit-budget-cap-input')?.value || '').trim();
+      p.budgetCap = raw && Number(raw) > 0 ? String(Number(raw)) : '';
+      saveState();
+      closeModal();
+      render();
+      showToast(p.budgetCap ? 'Teto de gastos atualizado!' : 'Teto de gastos removido.');
+    }
+
+    function ensureItemLinksArray(item) {
+      if (!Array.isArray(item.links) || item.links.length === 0) {
+        item.links = item.link ? [item.link] : [''];
+      }
+      return item.links;
+    }
+
+    function updateItemLinkLiveAt(sIdx, iIdx, lIdx, value) {
+      const p = getActiveProject();
+      if (!p) return;
+      const item = p.stages[sIdx].items[iIdx];
+      const links = ensureItemLinksArray(item);
+      links[lIdx] = value;
+      item.link = links[0] || '';
+      saveState();
+    }
+
+    function updateItemLinkAt(sIdx, iIdx, lIdx, value) {
+      const p = getActiveProject();
+      if (!p) return;
+      const item = p.stages[sIdx].items[iIdx];
+      const links = ensureItemLinksArray(item);
+      links[lIdx] = String(value || '').trim();
+      item.link = links[0] || '';
+      saveState();
+      render();
+    }
+
+    function handleAddItemLinkClick(sIdx, iIdx) {
+      if (!hasAnyPremium()) {
+        showToast('Adicionar mais de 1 link por item é exclusivo do Premium.');
+        openPremiumPage('pf');
+        return;
+      }
+      const p = getActiveProject();
+      if (!p) return;
+      const item = p.stages[sIdx].items[iIdx];
+      const links = ensureItemLinksArray(item);
+      links.push('');
+      saveState();
+      render();
+    }
+
+    function removeItemLinkAt(sIdx, iIdx, lIdx) {
+      const p = getActiveProject();
+      if (!p) return;
+      const item = p.stages[sIdx].items[iIdx];
+      const links = ensureItemLinksArray(item);
+      if (links.length <= 1) return;
+      links.splice(lIdx, 1);
+      item.link = links[0] || '';
+      saveState();
+      render();
+    }
+
+    function toggleDataSection() {
+      state.dataSectionOpen = !state.dataSectionOpen;
+      saveState();
+      render();
+    }
+
+    function renameProject(id, newName) {
+      const p = state.projects.find(proj => proj.id === id);
+      if (!p) return;
+      const trimmed = (newName || '').trim();
+      if (!trimmed) {
+        render();
+        return showToast('O nome do ambiente não pode ficar vazio.');
+      }
+      p.name = trimmed;
+      saveState();
+      showToast('Nome atualizado!');
+    }
+
+    function updateProjectArea(id, val) {
+      const p = state.projects.find(proj => proj.id === id);
+      if (!p) return;
+      p.areaM2 = val;
+      saveState();
+      render();
+    }
+
+    function focusProjectNameEdit() {
+      const el = document.getElementById('checklist-env-name-input');
+      if (el) {
+        el.focus();
+        el.select();
+      }
+    }
+
+    function toggleItemNote(sIdx, iIdx) {
+      const p = getActiveProject();
+      if (!p) return;
+      const it = p.stages[sIdx].items[iIdx];
+      it.noteOpen = !it.noteOpen;
+      saveState();
+      render();
+    }
+
+    function updateItemNote(sIdx, iIdx, value) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items[iIdx].note = value;
+      saveState();
+    }
+
+    function startNewReformFromProjects() {
+      if (!state.user.isPremiumPF && state.projects.length >= FREE_MAX_PROJECTS) {
+        showToast(`Limite gratuito de ${FREE_MAX_PROJECTS} ambientes atingido.`);
+        openPremiumPage('pf');
+        return;
+      }
+      navigate('start');
+    }
+
+    function generateChecklistFromDraft() {
+      if (!state.user.isPremiumPF && state.projects.length >= FREE_MAX_PROJECTS) {
+        showToast(`Limite gratuito de ${FREE_MAX_PROJECTS} ambientes atingido.`);
+        openPremiumPage('pf');
+        return;
+      }
+      let finalName = state.draft.environment;
+      let baseEnv = state.draft.environment;
+      if (state.draft.isAddingCustomEnv) {
+        const trimmed = (state.draft.customEnvironment || '').trim();
+        if (!trimmed) return showToast('Digite o nome do ambiente.');
+        finalName = trimmed;
+        baseEnv = 'Sala';
+      }
+      const newProj = {
+        id: 'proj-' + Date.now(),
+        name: finalName,
+        baseEnv,
+        stateCode: state.draft.stateCode,
+        areaM2: '',
+        budgetCap: state.draft.budgetCap && Number(state.draft.budgetCap) > 0 ? String(Number(state.draft.budgetCap)) : '',
+        reformType: state.draft.reformType,
+        hasArchitect: state.draft.hasArchitect,
+        connectedProId: null,
+        connectedAt: null,
+        stages: buildDefaultStages(baseEnv, state.draft.reformType)
+      };
+      state.projects.unshift(newProj);
+      state.activeProjectId = newProj.id;
+      saveState();
+      showToast('Checklist gerado!');
+      navigate('checklist');
+    }
+
+    function openProjectChecklist(id) { state.activeProjectId = id; saveState(); navigate('checklist'); }
+
+    function confirmDeleteProject(id) {
+      const p = state.projects.find(proj => proj.id === id);
+      openModal('Excluir ambiente', `
+        <p class="text-xs">Deseja remover o ambiente <strong>${escapeHtml(p?.name || '')}</strong>?</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-3 py-2 rounded-xl bg-[#EFE1E5] text-[#6D1A2B] text-xs font-bold">Cancelar</button>
+          <button type="button" onclick="deleteProjectConfirmed('${id}')" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Excluir</button>
+        </div>
+      `);
+    }
+
+    function deleteProjectConfirmed(id) {
+      state.projects = state.projects.filter(p => p.id !== id);
+      if (state.activeProjectId === id) state.activeProjectId = state.projects[0]?.id || null;
+      saveState();
+      closeModal();
+      render();
+      showToast('Ambiente excluído.');
+    }
+
+    function deleteChecklistItem(sIdx, iIdx) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items.splice(iIdx, 1);
+      saveState();
+      render();
+      showToast('Item removido.');
+    }
+
+    function toggleStage(sIdx) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].open = !p.stages[sIdx].open;
+      saveState();
+      render();
+    }
+
+    function toggleItem(sIdx, iIdx) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items[iIdx].done = !p.stages[sIdx].items[iIdx].done;
+      saveState();
+      render();
+    }
+
+    function updateItemCostLive(sIdx, iIdx, field, val) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items[iIdx][field] = Math.max(0, Number(val) || 0);
+      saveState();
+      updateFixedCostBar();
+    }
+
+    function updateItemCost(sIdx, iIdx, field, val) {
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items[iIdx][field] = Math.max(0, Number(val) || 0);
+      saveState();
+      render();
+    }
+
+    function openAddItemModal(sIdx) {
+      openModal('Adicionar item', `
+        <div class="space-y-3">
+          <input id="new-item-name" type="text" placeholder="Nome do item" class="w-full rounded-xl border border-[#E5D6DA] bg-white px-3 py-2 text-sm" />
+          <p class="text-[11px] text-[#6E585E]">O item inicia com Estimado e Real em <strong>R$ 0,00</strong>.</p>
+          <button type="button" onclick="confirmAddItem(${sIdx})" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-sm">Adicionar</button>
+        </div>
+      `);
+    }
+
+    function confirmAddItem(sIdx) {
+      const name = (document.getElementById('new-item-name')?.value || '').trim();
+      if (!name) return showToast('Digite o nome do item.');
+      const p = getActiveProject();
+      if (!p) return;
+      p.stages[sIdx].items.push({ id: 'it-' + Date.now(), name, cost: 0, realCost: 0, done: false, note: '', noteOpen: false, links: [''], images: [] });
+      saveState();
+      closeModal();
+      render();
+      showToast('Item adicionado!');
+    }
+
+    function handleItemPhotoClick(sIdx, iIdx) {
+      if (!hasAnyPremium()) {
+        showToast('Fotos nos itens são exclusivas do Premium.');
+        openPremiumPage('pf');
+        return;
+      }
+      openModal('Foto do item', `
+        <div class="space-y-3">
+          <input id="item-img-file" type="file" accept="image/*" class="w-full text-xs" />
+          <button type="button" onclick="saveItemImage(${sIdx}, ${iIdx})" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs">Salvar foto</button>
+        </div>
+      `);
+    }
+
+    function saveItemImage(sIdx, iIdx) {
+      const file = document.getElementById('item-img-file')?.files?.[0];
+      if (!file) return showToast('Selecione uma imagem.');
+      const reader = new FileReader();
+      reader.onload = e => {
+        const p = getActiveProject();
+        if (!p.stages[sIdx].items[iIdx].images) p.stages[sIdx].items[iIdx].images = [];
+        p.stages[sIdx].items[iIdx].images.push(e.target.result);
+        saveState();
+        closeModal();
+        render();
+        showToast('Foto anexada!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeItemImage(sIdx, iIdx, imgIdx) {
+      const p = getActiveProject();
+      p.stages[sIdx].items[iIdx].images.splice(imgIdx, 1);
+      saveState();
+      render();
+    }
+
+    function buildWhatsAppSummary(p) {
+      const est = formatBRL(calcProjectEstimatedTotal(p));
+      const real = formatBRL(calcProjectRealTotal(p));
+      const cap = Number(p.budgetCap) > 0 ? formatBRL(p.budgetCap) : 'Sem teto definido';
+      const doneLines = [];
+      const pendingLines = [];
+      p.stages.forEach(st => {
+        st.items.forEach(it => {
+          if (it.done) {
+            doneLines.push(`✓ ${it.name} — Est: ${formatBRL(it.cost)} | Real: ${formatBRL(it.realCost)}`);
+          } else {
+            pendingLines.push(`○ ${it.name}`);
+          }
+        });
+      });
+      const lines = [
+        `*Obraí? — Resumo de Reforma*`,
+        `Ambiente: ${p.name} (${p.stateCode})`,
+        `Área: ${p.areaM2 ? p.areaM2 + ' m²' : 'Não informada'}`,
+        `Teto de gastos: ${cap}`,
+        `Custo Estimado Total (marcados): ${est}`,
+        `Custo Real Total (marcados): ${real}`,
+        '',
+        `*Itens concluídos (${doneLines.length}):*`,
+        ...(doneLines.length ? doneLines : ['Nenhum item concluído ainda.']),
+        '',
+        `*Itens pendentes (${pendingLines.length}):*`,
+        ...(pendingLines.length ? pendingLines : ['Todos os itens foram concluídos!'])
+      ];
+      return lines.join('\n');
+    }
+
+    function printProjectSummary() {
+      const p = getActiveProject();
+      if (!p) return;
+      const printArea = document.getElementById('print-area');
+      if (!printArea) return;
+      const text = buildWhatsAppSummary(p).replace(/\*/g, '');
+      printArea.innerHTML = `<pre style="white-space:pre-wrap;font-family:Inter,sans-serif;font-size:13px;line-height:1.55;">${escapeHtml(text)}</pre>`;
+      printArea.classList.remove('hidden');
+      window.print();
+      setTimeout(() => printArea.classList.add('hidden'), 500);
+    }
+
+    function handleExportWhatsAppClick() {
+      if (!hasAnyPremium()) {
+        showToast('Exportar resumo é exclusivo do Premium.');
+        openPremiumPage('pf');
+        return;
+      }
+      const p = getActiveProject();
+      if (!p) return;
+      const text = buildWhatsAppSummary(p);
+      const waUrl = `https://api.whatsapp.com/send?text=${encodeURIComponent(text)}`;
+      openModal('Resumo / Exportar', `
+        <textarea readonly class="w-full h-52 rounded-2xl border border-[#E5D6DA] bg-white p-3 text-[11px] font-mono leading-relaxed">${escapeHtml(text)}</textarea>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copyTextFallback(buildWhatsAppSummary(getActiveProject()), 'Resumo copiado para o WhatsApp!')" class="bg-[#EFE1E5] text-[#6D1A2B] font-bold py-2.5 rounded-xl text-xs">Copiar para WhatsApp</button>
+          <button type="button" onclick="printProjectSummary()" class="bg-white border border-[#E5D6DA] text-[#2B1D20] font-bold py-2.5 rounded-xl text-xs">Imprimir / Salvar PDF</button>
+        </div>
+        <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="block w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs text-center">Abrir WhatsApp ↗</a>
+      `);
+    }
+
+    function exportBackupJson() {
+      try {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `obrai-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Backup exportado (.json)!');
+      } catch (e) {
+        showToast('Erro ao exportar backup.');
+      }
+    }
+
+    function triggerImportBackupJson() {
+      const el = document.getElementById('import-backup-input');
+      if (el) el.click();
+    }
+
+    function handleImportBackupJson(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
+          const base = createInitialState();
+          state = {
+            ...base,
+            ...parsed,
+            draft: { ...base.draft, ...(parsed.draft || {}) },
+            user: { ...base.user, ...(parsed.user || {}) }
+          };
+          saveState();
+          render();
+          showToast('Backup importado com sucesso!');
+        } catch (err) {
+          showToast('Arquivo de backup inválido.');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function handleConnectProClick() {
+      if (!hasAnyPremium()) {
+        showToast('Recurso exclusivo do Premium.');
+        openPremiumPage('pf');
+        return;
+      }
+      const p = getActiveProject();
+      if (!p) return;
+      openModal('Conectar ao profissional', `
+        <div class="space-y-3 text-xs">
+          <p class="text-[#6E585E]">Escolha o profissional para compartilhar <strong>${escapeHtml(p.name)}</strong>:</p>
+          <select id="connect-pro-select" class="w-full rounded-xl border border-[#E5D6DA] bg-white px-3 py-2 text-xs font-medium">
+            ${PROFESSIONALS.map(pro => `
+              <option value="${pro.id}" ${p.connectedProId === pro.id ? 'selected' : ''}>
+                ${escapeHtml(pro.name)} — ${escapeHtml(pro.role)}
+              </option>
+            `).join('')}
+          </select>
+          <button type="button" onclick="confirmConnectPro()" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl">Sincronizar</button>
+        </div>
+      `);
+    }
+
+    function confirmConnectPro() {
+      const p = getActiveProject();
+      const proId = document.getElementById('connect-pro-select')?.value;
+      if (!p || !proId) return;
+      const pro = PROFESSIONALS.find(item => item.id === proId);
+      const nowIso = new Date().toISOString();
+      p.connectedProId = proId;
+      p.connectedAt = nowIso;
+
+      // Salva uma cópia completa (snapshot) do card do cliente para o profissional em "Projetos Conectados"
+      if (!Array.isArray(state.connectedRequests)) state.connectedRequests = [];
+      const snapshot = JSON.parse(JSON.stringify(p));
+      state.connectedRequests.unshift({
+        id: 'conn-' + Date.now(),
+        status: 'pending',
+        proId: proId,
+        proName: pro?.name || 'Profissional',
+        clientName: state.user.name && state.user.name !== 'Visitante' ? state.user.name : 'Cliente Obraí?',
+        clientEmail: state.user.email || '',
+        clientPhone: state.user.phone || '',
+        requestedAt: nowIso,
+        projectSnapshot: snapshot
+      });
+
+      saveState();
+      closeModal();
+      render();
+      showToast(`Solicitação enviada para ${pro?.name || 'profissional'}!`);
+    }
+
+    // =========================================================================
+    // TELA 9: PROJETOS CONECTADOS (PREMIUM PROFISSIONAL)
+    // =========================================================================
+    function acceptConnectedRequest(reqId) {
+      const req = (state.connectedRequests || []).find(r => r.id === reqId);
+      if (!req) return;
+      req.status = 'accepted';
+      req.acceptedAt = new Date().toISOString();
+      saveState();
+      render();
+      showToast('Projeto aceito! Cópia disponível em Projetos aceitos.');
+    }
+
+    function declineConnectedRequest(reqId) {
+      state.connectedRequests = (state.connectedRequests || []).filter(r => r.id !== reqId);
+      if (state.activeConnectedId === reqId) state.activeConnectedId = null;
+      saveState();
+      render();
+      showToast('Solicitação recusada.');
+    }
+
+    function openConnectedProjectDetail(reqId) {
+      state.activeConnectedId = reqId;
+      saveState();
+      navigate('connectedProjectDetail');
+    }
+
+    function renderConnectedProjects(container) {
+      const allReqs = Array.isArray(state.connectedRequests) ? state.connectedRequests : [];
+      const pending = allReqs.filter(r => r.status === 'pending');
+      const accepted = allReqs.filter(r => r.status === 'accepted');
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-xl md:text-2xl font-bold text-[#6D1A2B]">Projetos Conectados</h2>
+            <span class="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gradient-to-r from-[#F4C542] to-[#D4AF37] text-[#3E0D19]">${diamondIconSvg('w-2.5 h-2.5')} Premium</span>
+          </div>
+
+          <!-- Solicitações pendentes -->
+          <div class="space-y-2.5">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6E585E]">
+              Solicitações pendentes (${pending.length})
+            </div>
+            ${pending.length === 0 ? `
+              <div class="bg-white rounded-3xl p-5 border border-[#E5D6DA] text-xs text-[#6E585E] text-center">
+                Nenhuma solicitação pendente no momento.
+              </div>
+            ` : pending.map(req => {
+              const snap = req.projectSnapshot || {};
+              const est = calcProjectEstimatedTotal(snap);
+              const real = calcProjectRealTotal(snap);
+              return `
+                <div class="bg-white rounded-3xl p-4 md:p-5 border border-amber-300 shadow-sm space-y-3">
+                  <div class="flex items-start justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2 flex-wrap">
+                        <span class="text-base font-bold text-[#6D1A2B]">${escapeHtml(snap.name || 'Ambiente')}</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-950 border border-amber-300">Pendente</span>
+                      </div>
+                      <div class="text-xs text-[#6E585E] mt-0.5">
+                        Cliente: <strong class="text-[#2B1D20]">${escapeHtml(req.clientName || 'Cliente')}</strong> · ${escapeHtml(snap.stateCode || '')}${snap.areaM2 ? ` · ${escapeHtml(snap.areaM2)} m²` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div class="flex items-center gap-3 text-[11px] text-[#6E585E]">
+                    <span>Est.: <strong class="text-[#2B1D20]">${formatBRL(est)}</strong></span>
+                    <span>Real: <strong class="text-[#6D1A2B]">${formatBRL(real)}</strong></span>
+                  </div>
+                  <div class="grid grid-cols-3 gap-2 pt-1">
+                    <button type="button" onclick="openConnectedProjectDetail('${req.id}')" class="py-2 rounded-xl bg-[#F8EFF1] text-[#6D1A2B] text-xs font-bold border border-[#E5D6DA]">Ver cópia</button>
+                    <button type="button" onclick="declineConnectedRequest('${req.id}')" class="py-2 rounded-xl bg-white text-red-700 text-xs font-bold border border-red-200">Recusar</button>
+                    <button type="button" onclick="acceptConnectedRequest('${req.id}')" class="py-2 rounded-xl bg-[#6D1A2B] text-white text-xs font-bold">Aceitar</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Projetos aceitos -->
+          <div class="space-y-2.5 pt-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-[#6E585E]">
+              Projetos aceitos (${accepted.length})
+            </div>
+            ${accepted.length === 0 ? `
+              <div class="bg-white rounded-3xl p-5 border border-[#E5D6DA] text-xs text-[#6E585E] text-center">
+                Nenhum projeto aceito ainda. Quando um cliente conectar um ambiente a você e você aceitar, a cópia completa aparecerá aqui.
+              </div>
+            ` : `
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                ${accepted.map(req => {
+                  const snap = req.projectSnapshot || {};
+                  const est = calcProjectEstimatedTotal(snap);
+                  const real = calcProjectRealTotal(snap);
+                  const totalItems = (snap.stages || []).reduce((s, st) => s + (st.items || []).length, 0);
+                  const doneItems = (snap.stages || []).reduce((s, st) => s + (st.items || []).filter(i => i.done).length, 0);
+                  return `
+                    <button type="button" onclick="openConnectedProjectDetail('${req.id}')" class="text-left bg-white hover:bg-[#FDF9FA] rounded-3xl p-4 md:p-5 border border-[#E5D6DA] shadow-sm space-y-2.5 transition">
+                      <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                          <div class="text-base font-bold text-[#6D1A2B] truncate">${escapeHtml(snap.name || 'Ambiente')}</div>
+                          <div class="text-xs text-[#6E585E] mt-0.5 truncate">Cliente: ${escapeHtml(req.clientName || 'Cliente')} · ${doneItems}/${totalItems} itens</div>
+                        </div>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 border border-emerald-200 shrink-0">Aceito</span>
+                      </div>
+                      <div class="flex items-center justify-between text-[11px] pt-1 border-t border-[#F8EFF1]">
+                        <span class="text-[#6E585E]">Est.: <strong class="text-[#2B1D20]">${formatBRL(est)}</strong></span>
+                        <span class="text-[#6E585E]">Real: <strong class="text-[#6D1A2B]">${formatBRL(real)}</strong></span>
+                        <span class="font-bold text-[#6D1A2B]">Abrir →</span>
+                      </div>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConnectedProjectDetail(container) {
+      const req = (state.connectedRequests || []).find(r => r.id === state.activeConnectedId);
+      if (!req || !req.projectSnapshot) {
+        container.innerHTML = `
+          <div class="space-y-4">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            <div class="bg-white rounded-3xl p-6 border border-[#E5D6DA] text-center text-xs text-[#6E585E]">Projeto não encontrado.</div>
+          </div>
+        `;
+        return;
+      }
+
+      const snap = req.projectSnapshot;
+      const reformLabel = snap.reformType === 'estrutural' ? 'Estrutural' : (snap.reformType === 'funcional' ? 'Funcional' : 'Estética');
+      const est = calcProjectEstimatedTotal(snap);
+      const real = calcProjectRealTotal(snap);
+      const cap = Number(snap.budgetCap) || 0;
+
+      container.innerHTML = `
+        <div class="space-y-4 pb-8">
+          <div class="flex items-center justify-between">
+            <button type="button" onclick="goBack()" class="text-sm font-semibold text-[#6D1A2B]">← Voltar</button>
+            ${renderWordmark('text-3xl')}
+            <span class="w-12"></span>
+          </div>
+
+          <div class="bg-white rounded-3xl p-4 md:p-5 border border-[#E5D6DA] shadow-sm space-y-2">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <div>
+                <h2 class="text-lg md:text-xl font-bold text-[#6D1A2B]">${escapeHtml(snap.name || 'Ambiente')}</h2>
+                <div class="text-xs text-[#6E585E] mt-0.5">
+                  Cópia do cliente: <strong class="text-[#2B1D20]">${escapeHtml(req.clientName || 'Cliente')}</strong>${req.clientPhone ? ` · ${escapeHtml(req.clientPhone)}` : ''}
+                </div>
+              </div>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full ${req.status === 'accepted' ? 'bg-emerald-100 text-emerald-900 border border-emerald-200' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
+                ${req.status === 'accepted' ? 'Aceito' : 'Pendente'}
+              </span>
+            </div>
+            <div class="text-xs text-[#6E585E]">
+              ${escapeHtml(snap.baseEnv || snap.name)} · ${escapeHtml(snap.stateCode || '')} · ${reformLabel}${snap.areaM2 ? ` · ${escapeHtml(snap.areaM2)} m²` : ''}${cap > 0 ? ` · Teto: ${formatBRL(cap)}` : ''}
+            </div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#F8EFF1] text-xs">
+              <div class="bg-[#FAF8F5] rounded-xl px-3 py-2 border border-[#E5D6DA]">
+                <div class="text-[10px] font-bold uppercase text-[#6E585E]">Estimado (marcados)</div>
+                <div class="font-bold text-[#2B1D20]">${formatBRL(est)}</div>
+              </div>
+              <div class="bg-[#F8EFF1] rounded-xl px-3 py-2 border border-[#E5D6DA]">
+                <div class="text-[10px] font-bold uppercase text-[#6E585E]">Real (marcados)</div>
+                <div class="font-bold text-[#6D1A2B]">${formatBRL(real)}</div>
+              </div>
+            </div>
+            ${req.status === 'pending' ? `
+              <div class="grid grid-cols-2 gap-2 pt-2">
+                <button type="button" onclick="declineConnectedRequest('${req.id}'); goBack();" class="py-2 rounded-xl bg-white text-red-700 text-xs font-bold border border-red-200">Recusar</button>
+                <button type="button" onclick="acceptConnectedRequest('${req.id}')" class="py-2 rounded-xl bg-[#6D1A2B] text-white text-xs font-bold">Aceitar projeto</button>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="text-[11px] font-semibold text-[#6E585E] px-1">
+            Visualização somente leitura — cópia completa com etapas, itens, anotações, links e fotos enviados pelo cliente.
+          </div>
+
+          ${(snap.stages || []).map(st => `
+            <div class="bg-white rounded-3xl border border-[#E5D6DA] shadow-sm overflow-hidden">
+              <div class="px-4 py-3 bg-[#6D1A2B] text-white">
+                <div class="text-sm font-bold">${escapeHtml(st.title)}</div>
+              </div>
+              <div class="p-3.5 space-y-2.5 bg-[#FAF8F5]">
+                ${(st.items || []).map(it => {
+                  const links = Array.isArray(it.links) && it.links.length > 0 ? it.links : (it.link ? [it.link] : []);
+                  const imgs = Array.isArray(it.images) ? it.images : [];
+                  return `
+                    <div class="rounded-2xl border ${it.done ? 'border-[#6D1A2B]/40 bg-[#FDF9FA]' : 'border-[#E5D6DA] bg-white'} p-3 space-y-2">
+                      <div class="flex items-start gap-2">
+                        <span class="w-4 h-4 mt-0.5 rounded border ${it.done ? 'bg-[#6D1A2B] border-[#6D1A2B] text-white' : 'border-[#C9B3B8] bg-white'} flex items-center justify-center text-[10px] font-bold shrink-0">${it.done ? '✓' : ''}</span>
+                        <div class="text-xs md:text-sm font-bold ${it.done ? 'text-[#6D1A2B]' : 'text-[#2B1D20]'}">${escapeHtml(it.name)}</div>
+                      </div>
+                      <div class="grid grid-cols-2 gap-2 text-[11px]">
+                        <div class="bg-[#FAF8F5] border border-[#E5D6DA] rounded-xl px-2.5 py-1.5">
+                          <span class="text-[#6E585E]">Est.:</span> <strong>${formatBRL(it.cost || 0)}</strong>
+                        </div>
+                        <div class="bg-white border border-[#E5D6DA] rounded-xl px-2.5 py-1.5">
+                          <span class="text-[#6E585E]">Real:</span> <strong class="text-[#6D1A2B]">${formatBRL(it.realCost || 0)}</strong>
+                        </div>
+                      </div>
+                      ${(it.note || '').trim() ? `
+                        <div class="rounded-xl bg-[#F8EFF1] border border-[#EFE1E5] px-3 py-2 text-xs text-[#2B1D20] leading-relaxed">
+                          <strong class="text-[#6D1A2B]">Anotação:</strong> ${escapeHtml(it.note)}
+                        </div>
+                      ` : ''}
+                      ${links.filter(l => (l || '').trim()).length > 0 ? `
+                        <div class="flex flex-wrap gap-1.5">
+                          ${links.filter(l => (l || '').trim()).map(lnk => `
+                            <a href="${escapeHtml(normalizeUrl(lnk))}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#F8EFF1] border border-[#6D1A2B]/30 text-[#6D1A2B] text-[11px] font-bold">Abrir link ↗</a>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                      ${imgs.length > 0 ? `
+                        <div class="flex gap-2 flex-wrap pt-0.5">
+                          ${imgs.map(src => `
+                            <div class="w-14 h-14 md:w-16 md:h-16 rounded-lg overflow-hidden border border-[#E5D6DA]">
+                              <img src="${src}" alt="Foto enviada" class="w-full h-full object-cover" />
+                            </div>
+                          `).join('')}
+                        </div>
+                      ` : ''}
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function buildProfessionalWhatsAppUrl(proName, phone) {
+      const msg = `Olá ${proName}! Encontrei seu perfil no app Obraí e gostaria de conversar sobre minha reforma.`;
+      const cleanPhone = String(phone || '').replace(/\D/g, '');
+      return cleanPhone
+        ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://api.whatsapp.com/send?text=${encodeURIComponent(msg)}`;
+    }
+
+    function setProTab(tab) { state.proTab = tab === 'favorites' ? 'favorites' : 'all'; saveState(); render(); }
+    function setProSearch(val) { state.proSearch = val; render(); }
+    function setProCategoryFilter(cat) { state.proCategoryFilter = cat; render(); }
+    function setProCityFilter(city) { state.proCityFilter = city; render(); }
+    function toggleFavoritePro(id) {
+      const idx = state.favoritePros.indexOf(id);
+      if (idx >= 0) {
+        state.favoritePros.splice(idx, 1);
+        showToast('Removido dos favoritos.');
+      } else {
+        if (!state.user.isPremiumPF && state.favoritePros.length >= FREE_MAX_FAVORITES) {
+          showToast(`Limite gratuito de ${FREE_MAX_FAVORITES} favoritos atingido.`);
+          openPremiumPage('pf');
+          return;
+        }
+        state.favoritePros.push(id);
+        showToast('Salvo nos favoritos!');
+      }
+      saveState();
+      render();
+    }
+
+    function openProfessionalModal(id) {
+      const pro = PROFESSIONALS.find(p => p.id === id);
+      if (!pro) return;
+      const imgs = pro.images || [];
+      const waUrl = buildProfessionalWhatsAppUrl(pro.name, pro.phone);
+      openModal(pro.name, `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-semibold text-[#6E585E]">${escapeHtml(pro.role)} · ${escapeHtml(pro.city)}</span>
+            ${pro.isPremium ? `<span class="text-[10px] font-bold bg-[#6D1A2B] text-white px-2 py-0.5 rounded-full">✓ Verificado</span>` : ''}
+          </div>
+          <p class="leading-relaxed">${escapeHtml(pro.bio)}</p>
+          <div class="bg-[#F8EFF1] rounded-2xl p-3 space-y-1">
+            <div><strong>Registro:</strong> ${escapeHtml(pro.doc)}</div>
+            <div><strong>Contato:</strong> ${escapeHtml(pro.phoneLabel || pro.phone)}</div>
+          </div>
+          ${imgs.length ? `
+            <div class="space-y-1.5">
+              <div class="font-bold text-[#6D1A2B]">Portfólio</div>
+              <div class="grid grid-cols-2 gap-2">
+                ${imgs.map(img => `
+                  <div class="relative rounded-xl overflow-hidden border border-[#E5D6DA] cursor-pointer" onclick="openProtectedUrlModal('${img.url}', '${escapeHtml(pro.name)}')" oncontextmenu="return false">
+                    <img src="${img.url}" alt="Portfólio" draggable="false" class="protected-media w-full h-20 object-cover" />
+                    <div class="absolute inset-0 bg-transparent"></div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+          <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="block w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-center">
+            Contato →
+          </a>
+        </div>
+      `);
+    }
+
+    function openProtectedUrlModal(url, title) {
+      openModal(title || 'Portfólio', `
+        <div class="relative rounded-2xl overflow-hidden border border-[#E5D6DA] bg-[#2B1D20]" oncontextmenu="return false">
+          <img src="${url}" alt="Portfólio" draggable="false" class="protected-media w-full max-h-[60vh] object-contain mx-auto" />
+          <div class="absolute inset-0 bg-transparent" oncontextmenu="return false"></div>
+        </div>
+        <p class="text-[11px] text-[#6E585E] text-center">Visualização protegida — download desativado.</p>
+      `);
+    }
+
+    function toggleLoginForm() { state.loginFormOpen = !state.loginFormOpen; render(); }
+
+    function loginExistingUser() {
+      const email = (document.getElementById('login-email')?.value || '').trim();
+      const pass = (document.getElementById('login-pass')?.value || '').trim();
+      if (!email || !pass) return showToast('Preencha e-mail e senha.');
+      state.user.loggedIn = true;
+      state.user.email = email;
+      if (!state.user.name || state.user.name === 'Visitante') state.user.name = email.split('@')[0];
+      state.loginFormOpen = false;
+      saveState();
+      render();
+      showToast('Login realizado!');
+    }
+
+    function createPFAccount() {
+      const name = (document.getElementById('signup-name')?.value || '').trim();
+      const email = (document.getElementById('signup-email')?.value || '').trim();
+      const phone = (document.getElementById('signup-phone')?.value || '').trim();
+      const city = (document.getElementById('signup-city')?.value || '').trim();
+      if (!name || !email) return showToast('Preencha nome e e-mail.');
+      state.user.loggedIn = true;
+      state.user.name = name;
+      state.user.email = email;
+      if (phone) state.user.phone = phone;
+      if (city) state.user.city = city;
+      saveState();
+      showToast('Conta pessoal salva!');
+      goBack();
+    }
+
+    function setProfileMode(mode) {
+      if (mode === 'pro' && state.user.proStatus !== 'approved') return;
+      state.user.activeMode = mode;
+      saveState();
+      render();
+      showToast(mode === 'pro' ? 'Modo Profissional ativo.' : 'Modo Pessoa Física ativo.');
+    }
+
+    function toggleProfileMode() {
+      if (state.user.proStatus !== 'approved') return;
+      setProfileMode(state.user.activeMode === 'pro' ? 'pf' : 'pro');
+    }
+
+    function openProTermsModal() {
+      openModal('Termos de Uso da Conta Profissional', `
+        <div class="space-y-2 text-xs leading-relaxed text-[#2B1D20]">
+          <p>Ao cadastrar seu perfil no Obraí?, você concorda com as seguintes regras de conteúdo (UGC):</p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li>É proibido publicar conteúdo ofensivo, discriminatório ou impróprio.</li>
+            <li>É proibido enviar spam, links suspeitos ou propaganda enganosa.</li>
+            <li>Você declara possuir direitos autorais sobre todas as fotos enviadas ao portfólio.</li>
+          </ul>
+          <p class="text-[#6E585E]">Novos perfis passam por análise inicial antes da aprovação, e novas fotos podem exibir o status <strong>Em revisão</strong>.</p>
+          <button type="button" onclick="closeModal()" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl mt-2">Entendi</button>
+        </div>
+      `);
+    }
+
+    function openAddProPhotoModal() {
+      if (!state.user.isPremiumPro) {
+        openPremiumPage('pro');
+        return;
+      }
+      if ((state.user.proImages || []).length >= MAX_PORTFOLIO_IMAGES) {
+        showToast(`Limite de ${MAX_PORTFOLIO_IMAGES} fotos atingido.`);
+        return;
+      }
+      openModal('Adicionar foto ao portfólio', `
+        <div class="space-y-3">
+          <input id="pro-img-file" type="file" accept="image/*" class="w-full text-xs" />
+          <button type="button" onclick="saveProPortfolioImage()" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs">Salvar foto</button>
+        </div>
+      `);
+    }
+
+    function saveProPortfolioImage() {
+      const file = document.getElementById('pro-img-file')?.files?.[0];
+      if (!file) return showToast('Selecione uma imagem.');
+      const reader = new FileReader();
+      reader.onload = e => {
+        if (!Array.isArray(state.user.proImages)) state.user.proImages = [];
+        if (state.user.proImages.length >= MAX_PORTFOLIO_IMAGES) return showToast(`Limite de ${MAX_PORTFOLIO_IMAGES} fotos atingido.`);
+        state.user.proImages.push({ id: 'uimg-' + Date.now(), url: e.target.result, status: 'pending' });
+        saveState();
+        closeModal();
+        render();
+        showToast('Foto adicionada (Em revisão)!');
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removeProPortfolioImage(idx) {
+      if (!Array.isArray(state.user.proImages)) return;
+      state.user.proImages.splice(idx, 1);
+      saveState();
+      render();
+      showToast('Foto removida.');
+    }
+
+    function toggleProImageReviewDemo(idx) {
+      const img = state.user.proImages?.[idx];
+      if (!img) return;
+      img.status = img.status === 'approved' ? 'pending' : 'approved';
+      saveState();
+      render();
+      showToast(img.status === 'approved' ? 'Foto aprovada (demo).' : 'Foto marcada como Em revisão.');
+    }
+
+    function approveProDemo() {
+      state.user.proStatus = 'approved';
+      state.user.activeMode = 'pro';
+      saveState();
+      render();
+      showToast('Cadastro profissional aprovado (demo)!');
+    }
+
+    function handleProBioInput(value) {
+      const hasProPremium = Boolean(state.user.isPremiumPro);
+      const bioMaxLen = hasProPremium ? PREMIUM_BIO_MAX_LENGTH : FREE_BIO_MAX_LENGTH;
+      const safeVal = String(value || '').slice(0, bioMaxLen);
+      const inputEl = document.getElementById('reg-bio');
+      if (inputEl && inputEl.value !== safeVal) inputEl.value = safeVal;
+
+      const check = validateProBio(safeVal);
+      state.proBioError = check.error;
+
+      const counterEl = document.getElementById('reg-bio-counter');
+      if (counterEl) {
+        counterEl.textContent = `${safeVal.length}/${bioMaxLen}`;
+        counterEl.className = safeVal.length >= bioMaxLen
+          ? 'text-[10px] md:text-xs font-bold text-red-600'
+          : 'text-[10px] md:text-xs font-bold text-[#6E585E]';
+      }
+
+      const errEl = document.getElementById('reg-bio-error');
+      if (inputEl) {
+        inputEl.classList.toggle('border-red-500', Boolean(check.error));
+        inputEl.classList.toggle('border-[#E5D6DA]', !check.error);
+      }
+      if (errEl) {
+        errEl.textContent = check.error || (hasProPremium
+          ? `Limite Premium ativo: até ${PREMIUM_BIO_MAX_LENGTH} caracteres. Filtro automático ativo.`
+          : `No gratuito: até ${FREE_BIO_MAX_LENGTH} caracteres (no Premium: ${PREMIUM_BIO_MAX_LENGTH}, o dobro). Filtro automático ativo.`);
+        errEl.className = check.error ? 'text-[11px] font-semibold text-red-600 mt-1' : 'text-[10px] md:text-[11px] text-[#6E585E] mt-1';
+      }
+    }
+
+    function handlePreviewProProfile() {
+      if (!state.user.isPremiumPro) {
+        showToast('Pré-visualizar perfil é um recurso exclusivo do Premium.');
+        openPremiumPage('pro');
+        return;
+      }
+      const u = state.user;
+      const name = (document.getElementById('reg-name')?.value || u.proName || u.name || 'Seu Nome Profissional').trim();
+      const role = (document.getElementById('reg-role')?.value || u.proRole || 'Profissional').trim();
+      const doc = (document.getElementById('reg-doc')?.value || u.proDoc || 'CAU / CREA').trim();
+      const city = (document.getElementById('reg-city')?.value || u.proCity || 'Sua Cidade - UF').trim();
+      const phone = (document.getElementById('reg-phone')?.value || u.proPhone || u.phone || '').trim();
+      const bio = (document.getElementById('reg-bio')?.value || u.proBio || 'Sua frase de apresentação aparecerá aqui para os clientes.').trim();
+      const socialLink = (document.getElementById('reg-social')?.value || u.proSocialLink || '').trim();
+      const imgs = Array.isArray(u.proImages) ? u.proImages : [];
+      const waUrl = buildProfessionalWhatsAppUrl(name, phone);
+
+      openModal('Pré-visualização do perfil', `
+        <div class="space-y-3 text-xs">
+          <p class="text-[11px] text-[#6E585E]">É assim que seu card aparece para outros usuários no diretório:</p>
+          <div class="bg-white rounded-3xl p-4 border border-[#E5D6DA] space-y-2.5 shadow-sm">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="text-sm font-bold text-[#2B1D20]">${escapeHtml(name)}</span>
+                  <span class="text-[10px] font-bold bg-[#6D1A2B] text-white px-2 py-0.5 rounded-full">✓ Verificado</span>
+                </div>
+                <div class="text-xs text-[#6E585E] mt-0.5">${escapeHtml(role)} · ${escapeHtml(city)}</div>
+                <div class="flex items-center gap-1.5 flex-wrap mt-0.5">
+                  <span class="text-[10px] font-semibold text-[#6D1A2B]">${escapeHtml(doc)}</span>
+                  ${doc && /CAU|CREA/i.test(doc) ? `<span class="text-[9px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 px-1.5 py-0.5 rounded-full">✓ Registro verificado (CAU/CREA)</span>` : ''}
+                </div>
+              </div>
+              <span class="w-8 h-8 rounded-full flex items-center justify-center border border-[#E5D6DA] bg-[#FAF8F5] text-[#6E585E] shrink-0">♡</span>
+            </div>
+
+            <p class="text-xs text-[#2B1D20]/85 leading-relaxed">${escapeHtml(bio)}</p>
+
+            ${socialLink ? `
+              <div class="text-[11px] font-semibold text-[#6D1A2B] truncate">🔗 ${escapeHtml(socialLink)}</div>
+            ` : ''}
+
+            ${imgs.length > 0 ? `
+              <div class="flex gap-1.5 overflow-x-auto pt-0.5">
+                ${imgs.slice(0, 4).map(img => `
+                  <div class="relative w-14 h-14 rounded-xl overflow-hidden border border-[#E5D6DA] shrink-0">
+                    <img src="${img.url}" alt="Portfólio" class="w-full h-full object-cover protected-media" />
+                    <span class="absolute bottom-0.5 left-0.5 right-0.5 text-center text-[7px] font-bold rounded bg-black/65 text-white px-1">
+                      ${img.status === 'approved' ? 'Aprovada' : 'Em revisão'}
+                    </span>
+                  </div>
+                `).join('')}
+              </div>
+            ` : `
+              <div class="text-[10px] text-[#6E585E] bg-[#FAF8F5] border border-dashed border-[#E5D6DA] rounded-xl px-2.5 py-2 text-center">
+                Nenhuma foto de portfólio adicionada ainda.
+              </div>
+            `}
+
+            <div class="flex items-center justify-between pt-2 border-t border-[#F8EFF1] gap-2">
+              <span class="text-xs font-bold text-[#6E585E]">Ver perfil</span>
+              <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-white bg-[#6D1A2B] px-3 py-1.5 rounded-xl">
+                Contato →
+              </a>
+            </div>
+          </div>
+          <button type="button" onclick="closeModal()" class="w-full bg-[#EFE1E5] text-[#6D1A2B] font-bold py-2.5 rounded-xl text-xs">
+            Fechar pré-visualização
+          </button>
+        </div>
+      `);
+    }
+
+    function setProTermsAccepted(checked) { state.user.proTermsAccepted = Boolean(checked); saveState(); }
+
+    function submitProRegistration() {
+      const name = (document.getElementById('reg-name')?.value || '').trim();
+      const role = (document.getElementById('reg-role')?.value || '').trim();
+      const doc = (document.getElementById('reg-doc')?.value || '').trim();
+      const city = (document.getElementById('reg-city')?.value || '').trim();
+      const phone = (document.getElementById('reg-phone')?.value || '').trim();
+      const bio = (document.getElementById('reg-bio')?.value || '').trim();
+      const socialLink = (document.getElementById('reg-social')?.value || '').trim();
+      const termsAccepted = Boolean(document.getElementById('reg-terms')?.checked || state.user.proTermsAccepted);
+
+      if (!name || !doc || !city || !phone) return showToast('Preencha nome, registro, cidade e telefone.');
+      if (!termsAccepted) return showToast('Aceite os Termos de Uso da conta.');
+
+      const bioCheck = validateProBio(bio);
+      if (!bioCheck.ok) {
+        state.proBioError = bioCheck.error;
+        render();
+        showToast('Corrija a frase exibida antes de salvar.');
+        return;
+      }
+
+      const wasApproved = state.user.proStatus === 'approved';
+      state.proBioError = '';
+      state.user.proTermsAccepted = true;
+      state.user.proName = name;
+      state.user.proRole = role || 'Profissional';
+      state.user.proDoc = doc;
+      state.user.proCity = city;
+      state.user.proPhone = phone;
+      state.user.proBio = bio;
+      if (state.user.isPremiumPro) {
+        state.user.proSocialLink = socialLink;
+      }
+      state.user.proStatus = wasApproved ? 'approved' : 'pending';
+      state.user.loggedIn = true;
+      saveState();
+      showToast(wasApproved ? 'Alterações salvas!' : 'Cadastro enviado para análise!');
+      render();
+    }
+
+    function confirmDeleteAccount() {
+      openModal('Excluir conta', `
+        <p class="text-xs leading-relaxed">Tem certeza que deseja excluir sua conta e apagar todos os dados salvos localmente?</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-3 py-2 rounded-xl bg-[#EFE1E5] text-[#6D1A2B] text-xs font-bold">Cancelar</button>
+          <button type="button" onclick="deleteAccountConfirmed()" class="px-3 py-2 rounded-xl bg-red-600 text-white text-xs font-bold">Excluir</button>
+        </div>
+      `);
+    }
+
+    function deleteAccountConfirmed() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = createInitialState();
+      saveState();
+      closeModal();
+      render();
+      showToast('Conta e dados excluídos.');
+    }
+
+    function openRateModal() {
+      const ua = (navigator.userAgent || navigator.vendor || window.opera || '').toLowerCase();
+      const isAndroid = /android/.test(ua);
+      const isIOS = /iphone|ipad|ipod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+      const playStoreUrl = 'https://play.google.com/store/apps/details?id=br.com.obrai.app';
+      const appStoreUrl = 'https://apps.apple.com/app/obrai/id0000000000';
+
+      if (isAndroid) {
+        showToast('Abrindo a Google Play Store...');
+        window.open(playStoreUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      if (isIOS) {
+        showToast('Abrindo a Apple App Store...');
+        window.open(appStoreUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+
+      openModal('Avalie o Obraí', `
+        <div class="text-center space-y-3">
+          <p class="text-xs text-[#6E585E] leading-relaxed">
+            Escolha a loja onde você baixou o app para deixar sua avaliação:
+          </p>
+          <div class="space-y-2">
+            <a
+              href="${playStoreUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="closeModal(); showToast('Abrindo a Google Play Store...');"
+              class="block w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs"
+            >
+              Avaliar na Google Play Store ↗
+            </a>
+            <a
+              href="${appStoreUrl}"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick="closeModal(); showToast('Abrindo a Apple App Store...');"
+              class="block w-full bg-[#EFE1E5] text-[#6D1A2B] font-bold py-2.5 rounded-xl text-xs"
+            >
+              Avaliar na Apple App Store ↗
+            </a>
+          </div>
+        </div>
+      `);
+    }
+
+    function openFeedbackModal() {
+      openModal('Dê sua opinião', `
+        <div class="space-y-3">
+          <textarea id="feedback-text" rows="3" placeholder="Conte sua sugestão ou elogio..." class="w-full rounded-xl border border-[#E5D6DA] bg-white p-2.5 text-xs"></textarea>
+          <button type="button" onclick="closeModal(); showToast('Obrigado! Sua opinião foi enviada.');" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl text-xs">Enviar opinião</button>
+        </div>
+      `);
+    }
+
+    function openPrivacyModal() {
+      openModal('Política de privacidade', `
+        <div class="space-y-2 text-xs leading-relaxed text-[#2B1D20]">
+          <p>Seus dados de ambientes, checklists e favoritos neste protótipo ficam armazenados exclusivamente no seu navegador (<strong>localStorage</strong>).</p>
+          <p>O Obraí? atua como plataforma de organização e conexão inicial com profissionais, não compartilhando seus dados sem o seu consentimento.</p>
+          <button type="button" onclick="closeModal()" class="w-full bg-[#6D1A2B] text-white font-bold py-2.5 rounded-xl">Fechar</button>
+        </div>
+      `);
+    }
+
+    function applyPremiumCoupon() {
+      const inputEl = document.getElementById('premium-coupon-input');
+      const code = (inputEl ? inputEl.value : state.couponInput || '').trim().toUpperCase();
+      state.couponInput = code;
+      if (!code || !VALID_COUPONS[code]) {
+        state.couponError = 'Cupom inválido ou expirado.';
+        saveState();
+        render();
+        return;
+      }
+      state.appliedCoupon = code;
+      state.couponError = '';
+      saveState();
+      render();
+      showToast(`Cupom ${code} aplicado (${VALID_COUPONS[code]}% off)!`);
+    }
+
+    function removePremiumCoupon() {
+      state.appliedCoupon = null;
+      state.couponInput = '';
+      state.couponError = '';
+      saveState();
+      render();
+      showToast('Cupom removido.');
+    }
+
+    function activatePremium(mode, plan) {
+      if (mode === 'pro') state.user.isPremiumPro = true;
+      else state.user.isPremiumPF = true;
+      state.user.premiumPlan = plan;
+      state.premiumModeOverride = null;
+      saveState();
+      showToast(mode === 'pro' ? 'Premium Profissional ativado!' : 'Premium Pessoa Física ativado!');
+      goBack();
+    }
+
+    function openModal(title, bodyHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-backdrop').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // RENDER PRINCIPAL
+    // =========================================================================
+    function render() {
+      const container = document.getElementById('screen-container');
+      const costBar = document.getElementById('fixed-cost-bar');
+      if (!container) return;
+      if (costBar) {
+        costBar.classList.toggle('hidden', state.route !== 'checklist' || !getActiveProject());
+      }
+
+      switch (state.route) {
+        case 'start':
+          renderStart(container);
+          break;
+        case 'checklist':
+          renderChecklist(container);
+          break;
+        case 'projects':
+          renderProjects(container);
+          break;
+        case 'professionals':
+          renderProfessionals(container);
+          break;
+        case 'profile':
+          renderProfile(container);
+          break;
+        case 'personalRegister':
+          renderPersonalRegister(container);
+          break;
+        case 'proRegister':
+          renderProRegister(container);
+          break;
+        case 'premium':
+          renderPremium(container);
+          break;
+        case 'connectedProjects':
+          renderConnectedProjects(container);
+          break;
+        case 'connectedProjectDetail':
+          renderConnectedProjectDetail(container);
+          break;
+        default:
+          renderHome(container);
+      }
+
+      renderBubbleButton();
+    }
+
+    window.addEventListener('DOMContentLoaded', render);
+  </script>
+</body>
+</html>
